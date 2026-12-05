@@ -1,0 +1,7 @@
+{
+  "name": "gge-site",
+  "private": true,
+  "version": "0.2.0",
+  "scripts": { "dev": "next dev", "build": "next build", "start": "next start" },
+  "dependencies": { "next": "15.5.29", "react": "19.1.1", "react-dom": "19.1.1" }
+}
