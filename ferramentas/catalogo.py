@@ -1,0 +1,404 @@
+"""Catálogos técnicos da GGE a partir das páginas do site (public/p/*.html).
+Modelo aprovado pelo Neco em 04/12/2026 (piloto Bostitch 02245):
+topo cinza claro com logo oficial e contatos · faixa do título com barra na cor do fabricante · título em Days One ·
+foto do produto também ao fundo em P&B transparente · "Escolha este se" em caixa cinza com filete amarelo ·
+blocos de dados com ícone em círculo cinza · um QR code (página do produto) · rodapé discreto com filete amarelo.
+Sem preço. Uma folha A4 por máquina, por linha de insumo (todas as medidas) e por acessório; mais o catálogo completo.
+Uso: python3 ferramentas/catalogo.py   (gera public/catalogos/*.pdf e saida/Catalogo GGE completo.pdf)"""
+import re, os, sys, json, html, base64, glob
+import segno
+from playwright.sync_api import sync_playwright
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+P = os.path.join(RAIZ, 'public', 'p')
+OUT = os.path.join(RAIZ, 'public', 'catalogos')
+SITE = 'https://www.ggegrampeadores.com.br'
+FONTES = os.environ.get('GGE_FONTES', '/home/claude/site/www/depois/css')  # days.woff2, i4..i7.woff2
+os.makedirs(OUT, exist_ok=True)
+
+def txt(s):
+    s = re.sub(r'<br\s*/?>', ' ', s); s = re.sub(r'<[^>]+>', '', s)
+    return html.unescape(re.sub(r'\s+', ' ', s)).strip()
+e = lambda s: html.escape(s or '', quote=True)
+
+def b64(path, mime):
+    return f'data:{mime};base64,' + base64.b64encode(open(path, 'rb').read()).decode()
+
+LOGO = b64(os.path.join(RAIZ, 'public', 'kit', 'logo-gge.png'), 'image/png')
+FONT_CSS = "@font-face{font-family:'Days One';src:url(%s)}" % b64(os.path.join(FONTES, 'days.woff2'), 'font/woff2') + ''.join(
+    "@font-face{font-family:Inter;font-weight:%s00;src:url(%s)}" % (w, b64(os.path.join(FONTES, f'i{w}.woff2'), 'font/woff2')) for w in '4567')
+
+CORES = {'Airfix': '#F28C00', 'Pacar': '#0057A8', 'PDR': '#D7262E', 'Denzel': '#D7262E', 'MTX': '#E30613',
+         'Bostitch': '#111111', 'GGE': '#FFE600', 'Bacchi': '#6B6B6B'}
+
+def pagina(slug):
+    f = os.path.join(P, slug.strip('/') + '.html')
+    return open(f, encoding='utf-8').read() if os.path.exists(f) else None
+
+def ler(s):
+    d = {}
+    g = lambda pat: (re.search(pat, s, re.S) or [None, None])[1]
+    d['tipo'] = txt(g(r'<div class="tipo">(.*?)</div>') or '')
+    d['nome'] = txt(g(r'<h1 class="titulo">(.*?)</h1>') or '')
+    d['ficha'] = {txt(a): txt(b) for a, b in re.findall(r'<tr><td>(.*?)</td><td>(.*?)</td></tr>', s)}
+    d['imgs'] = list(dict.fromkeys(re.findall(r'<div class="foto"><img src="(https://[^"]+)"', s)))
+    d['alt'] = txt(g(r'<div class="foto"><img src="https://[^"]+" alt="([^"]*)"') or '')
+    m = re.search(r'<div class="topicos">(.*?)</div>\s*(?:<div class="escolha">|</div>)', s, re.S)
+    d['topicos'] = [txt(x) for x in re.findall(r'<div>(.*?)</div>', m.group(1) + '</div>')] if m else []
+    d['escolha'] = txt(g(r'<div class="escolha"><b>Escolha este se</b>(.*?)</div>') or '')
+    d['gar'] = txt(g(r'<div class="gar">(.*?)</div></section>') or '')
+    d['sem_pecas'] = 'não tem peças de reposição' in s or 'SEM peças de reposição' in s
+    m = re.search(r'<h2>Insumos que servem nesta máquina</h2><div class="compat">(.*?)</div>', s, re.S)
+    d['insumos'] = [txt(x) for x in re.findall(r'<(?:a|span)[^>]*>(.*?)</(?:a|span)>', m.group(1))] if m else []
+    m = re.search(r'<h2>(?:Grampeadores|Pinadores|Pregadores|Micropinadores) que usam esta medida</h2><div class="compat">(.*?)</div>', s, re.S)
+    d['maqs'] = [txt(x) for x in re.findall(r'<(?:a|span)[^>]*>(.*?)</(?:a|span)>', m.group(1))] if m else []
+    d['chips'] = re.findall(r'<div class="chips">(.*?)</div>', s, re.S)
+    d['medidas'] = re.findall(r'<a class="(?:on)?" href="(/[^"]+)">(.*?)</a>', d['chips'][0]) if d['chips'] else []
+    d['maquina'] = bool(d['ficha'].get('Fixador') or d['ficha'].get('Medidas aceitas'))
+    return d
+
+def marca(nome, campo):
+    for m in CORES:
+        if re.search(r'\b' + m + r'\b', nome): return m
+    c = campo or ''
+    for pref, m in [('Airfix', 'Airfix'), ('Desde 1981', 'Airfix'), ('GGE', 'GGE'), ('Bacchi', 'Bacchi'), ('Fabricante nacional desde 1985', 'Pacar'),
+                    ('Marca de fixação desde 1896', 'Bostitch'), ('Cerca de 10 anos', 'PDR')]:
+        if c.startswith(pref): return m
+    return None
+
+import urllib.request, hashlib, io
+from PIL import Image
+CACHE = os.path.join(RAIZ, 'saida', 'img'); os.makedirs(CACHE, exist_ok=True)
+def img(url, lado=700):
+    # baixa, reduz e embute a foto (PDF leve, sem depender da internet na hora de imprimir)
+    if not url: return None
+    h = hashlib.sha1((url + str(lado)).encode()).hexdigest()[:16]
+    f = os.path.join(CACHE, h + '.jpg')
+    if not os.path.exists(f):
+        try:
+            dados = urllib.request.urlopen(url, timeout=30).read()
+            im = Image.open(io.BytesIO(dados)).convert('RGB'); im.thumbnail((lado, lado))
+            im.save(f, 'JPEG', quality=74, optimize=True, progressive=True)
+        except Exception as ex:
+            print('foto falhou', url, ex); return None
+    return b64(f, 'image/jpeg')
+
+def img_fundo(url):
+    # foto ao fundo já em P&B e clareada (Chrome não precisa reprocessar = PDF leve)
+    if not url: return None
+    h = hashlib.sha1(('fundo' + url).encode()).hexdigest()[:16]
+    f = os.path.join(CACHE, h + '.jpg')
+    if not os.path.exists(f):
+        try:
+            dados = urllib.request.urlopen(url, timeout=30).read()
+            im = Image.open(io.BytesIO(dados)).convert('L'); im.thumbnail((420, 420))
+            im = Image.eval(im, lambda v: int(255 - (255 - v) * 0.08))
+            im.save(f, 'JPEG', quality=70, optimize=True)
+        except Exception as ex:
+            print('fundo falhou', url, ex); return None
+    return b64(f, 'image/jpeg')
+
+def qr(url):
+    return segno.make(url, error='m').svg_data_uri(scale=6, border=0, dark='#111')
+
+def menus():
+    grupos = []
+    for menu, rot in [('pino', 'PINO'), ('grampo', 'GRAMPO'), ('prego', 'PREGO'), ('acessorios', 'ACESSÓRIOS')]:
+        s = pagina(menu)
+        for sec in re.findall(r'<section[^>]*><h2>(.*?)</h2>(.*?)</section>', s, re.S):
+            desc = txt((re.search(r'<p[^>]*>(.*?)</p>', sec[1]) or [None, ''])[1])
+            cards = re.findall(r'<a class="cat" href="(/[^"]+)">(.*?)</a>', sec[1], re.S)
+            itens = []
+            for href, inner in cards:
+                img = re.search(r'<img src="(https://[^"]+)"', inner)
+                itens.append({'href': href, 'tipo': txt((re.search(r'<span class="tipo">(.*?)</span>', inner) or [None, ''])[1]),
+                              'nome': txt((re.search(r'<b>(.*?)</b>', inner) or [None, ''])[1]),
+                              'sub': txt((re.findall(r'<span>(.*?)</span>', inner) or [''])[-1]), 'img': img.group(1) if img else None})
+            grupos.append({'menu': rot, 'menu_slug': menu, 'titulo': txt(sec[0]), 'desc': desc, 'itens': itens})
+    return grupos
+
+# ---------------------------------------------------------------- conteúdo de cada folha
+ICON_CHAVE = '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>'
+
+def topo():
+    return f'''<div class="topo"><img class="logo" src="{LOGO}" alt="GGE"><div class="cont">(21) 99376-8419 · (11) 96610-3175 · (21) 3977-5277<br>comercial@ggegrampeadores.com.br · ggegrampeadores.com.br</div></div>'''
+
+def rodape(texto, num=None):
+    n = f'<span class="num">{num}</span>' if num else ''
+    return f'''<div class="rod"><span class="ico">{ICON_CHAVE}</span><div class="rtx">{e(texto)}</div><img class="logo-p" src="{LOGO}" alt="">{n}</div>'''
+
+def faixa(tipo, titulo, mk):
+    cor = CORES.get(mk, '#BDBDBD')
+    m = f'<span class="mk">{e(mk)}</span>' if mk else ''
+    return f'<div class="faixa" style="--cor:{cor}"><div><div class="tp">{e(tipo)}</div><h1>{e(titulo)}</h1></div>{m}</div>'
+
+def tabela(pares):
+    return '<table>' + ''.join(f'<tr><td>{e(a)}</td><td>{e(b)}</td></tr>' for a, b in pares) + '</table>'
+
+def chips(lst):
+    return '<div class="chips">' + ''.join(f'<span>{e(x)}</span>' for x in lst) + '</div>'
+
+def bloco_qr(url, legenda):
+    return f'<div class="qr"><img src="{qr(url)}" alt="QR"><div><b>Aponte a câmera</b>{e(legenda)}<span class="url">{e(url.replace("https://", ""))}</span></div></div>'
+
+def folha_maquina(slug, d, num=None):
+    f = d['ficha']; mk = marca(d['nome'], f.get('Marca'))
+    foto = img(d['imgs'][0]) if d['imgs'] else None
+    dados_ferr = [(k, v) for k, v in f.items() if k not in ('Fixador', 'Medidas aceitas', 'Tamanhos que aceita', 'Pino mais curto e mais alto', 'Marca', 'Código')]
+    dados_fix = [(k, f[k]) for k in ('Fixador', 'Medidas aceitas', 'Tamanhos que aceita', 'Pino mais curto e mais alto') if f.get(k)]
+    por_que = [t for t in d['topicos'] if t not in d['escolha']][:6]
+    if d['sem_pecas']:
+        rod = 'Garantia: 6 meses com o vendedor GGE · 3 meses pelo site. Esta marca não tem peças de reposição: depois da garantia, não há conserto.'
+    else:
+        rod = 'Assistência técnica GGE: peças e conserto na oficina própria, no Rio de Janeiro, também depois da garantia. Garantia: 6 meses com o vendedor GGE · 3 meses pelo site.'
+    esq = (f'<div class="foto"><img src="{foto}" alt=""></div>' if foto else '')
+    if d['escolha']: esq += f'<div class="escolha"><b>Escolha este se</b>{e(d["escolha"])}</div>'
+    if por_que: esq += '<h3>Por que escolher</h3><ul class="lst">' + ''.join(f'<li>{e(t)}</li>' for t in por_que) + '</ul>'
+    dir_ = '<div class="bloco"><div class="bt"><span class="ci">' + ICON_CHAVE + '</span>Dados da ferramenta</div>' + tabela(dados_ferr) + '</div>'
+    if dados_fix:
+        dir_ += '<div class="bloco"><div class="bt">Fixador</div>' + tabela(dados_fix) + '</div>'
+    if d['insumos']:
+        dir_ += '<div class="bloco"><div class="bt">Insumos que servem (na GGE tem sempre)</div>' + chips(d['insumos'][:24]) + '</div>'
+    cod = f.get('Código', '')
+    if cod: dir_ += f'<div class="cod">Código {e(cod)}</div>'
+    dir_ += bloco_qr(SITE + '/' + slug, 'Página do produto: fotos, ficha completa, preço e WhatsApp do vendedor.')
+    return folha(d['tipo'], d['nome'], mk, esq, dir_, rod, foto, num, foto_url=(d['imgs'] or [None])[0])
+
+def folha_linha(slug, d, medidas, num=None):
+    f0 = medidas[0][1]['ficha'] if medidas else d['ficha']
+    mk = marca(d['nome'], f0.get('Marca'))
+    titulo = d['alt'] or re.sub(r'\s+\S*\d.*$', '', d['nome'])
+    foto = img(d['imgs'][0]) if d['imgs'] else None
+    tec = img(next((i for _, md in medidas for i in md['imgs'] if 'tecnica' in i), None), 400)
+    comuns = [(k, v) for k, v in f0.items() if k not in ('Medida', 'Código', 'Comprimento', 'Embalagem' if len({md['ficha'].get('Embalagem') for _, md in medidas}) > 1 else '_', 'Marca')]
+    tops = [set(md['topicos']) for _, md in medidas]
+    todos = set.intersection(*tops) if tops else set()
+    linhas = []
+    maqs = []
+    for rot, md in medidas:
+        dif = [t for t in md['topicos'] if t not in todos]
+        aplic = dif[0] if dif else ''
+        dim = md['ficha'].get('Medida', '').split(' · ')[-1]
+        linhas.append(f'<tr><td class="md">{e(rot)}</td><td>{e(dim)}</td><td>{e(aplic)}</td></tr>')
+        for m in md['maqs']:
+            if m not in maqs: maqs.append(m)
+    caract = [t for t in (medidas[0][1]['topicos'] if medidas else []) if t in todos][:4]
+    esq = (f'<div class="foto"><img src="{foto}" alt=""></div>' if foto else '')
+    if tec: esq += f'<div class="tec"><span class="cg"><img src="{tec}" alt=""></span><div>Medidas indicadas no desenho: coroa/bitola em cinza, altura/comprimento em amarelo.</div></div>'
+    if caract: esq += '<h3>Características</h3><ul class="lst">' + ''.join(f'<li>{e(t)}</li>' for t in caract) + '</ul>'
+    dir_ = '<div class="bloco"><div class="bt">Dados da linha</div>' + tabela(comuns) + '</div>'
+    dir_ += '<div class="bloco"><div class="bt">Medidas disponíveis e para que serve cada uma</div><table class="med"><tr><th>Medida</th><th>Dimensão</th><th>Aplicação</th></tr>' + ''.join(linhas) + '</table></div>'
+    if maqs: dir_ += '<div class="bloco"><div class="bt">Máquinas que usam esta linha</div>' + chips(maqs[:24]) + '</div>'
+    dir_ += bloco_qr(SITE + '/' + slug, 'Página da linha: todas as medidas, preço e WhatsApp do vendedor.')
+    rod = 'Insumos com 6 meses de garantia GGE. Na GGE tem sempre: insumo para a sua produção não parar.'
+    return folha(d['tipo'].split(' · ')[0], titulo, mk, esq, dir_, rod, foto, num, larga=True, foto_url=(d['imgs'] or [None])[0])
+
+def folha_acessorio(slug, d, num=None):
+    f = d['ficha']; foto = img(d['imgs'][0]) if d['imgs'] else None
+    esq = (f'<div class="foto"><img src="{foto}" alt=""></div>' if foto else '')
+    if d['topicos']: esq += '<h3>Para que serve</h3><ul class="lst">' + ''.join(f'<li>{e(t)}</li>' for t in d['topicos'][:5]) + '</ul>'
+    dir_ = '<div class="bloco"><div class="bt">Dados</div>' + tabela([(k, v) for k, v in f.items() if k != 'Código']) + '</div>'
+    if f.get('Código'): dir_ += f'<div class="cod">Código {e(f["Código"])}</div>'
+    dir_ += bloco_qr(SITE + '/' + slug, 'Página do produto e WhatsApp do vendedor.')
+    return folha(d['tipo'], d['nome'], marca(d['nome'], f.get('Marca')), esq, dir_, 'Acessórios para ar comprimido e lubrificação das suas ferramentas. Fale com o vendedor GGE.', foto, num, foto_url=(d['imgs'] or [None])[0])
+
+def folha(tipo, titulo, mk, esq, dir_, rod, foto, num, larga=False, foto_url=None):
+    fundo = f'<img class="fundo" src="{img_fundo(foto_url)}" alt="">' if foto_url else ''
+    cls = 'corpo larga' if larga else 'corpo'
+    return f'<section class="pg">{fundo}{topo()}{faixa(tipo, titulo, mk)}<div class="{cls}"><div class="esq">{esq}</div><div class="dir">{dir_}</div></div>{rodape(rod, num)}</section>'
+
+def capa(grupos):
+    menus_ = []
+    for g in grupos:
+        if g['menu'] not in menus_: menus_.append(g['menu'])
+    fotos = [img(i['img'], 500) for g in grupos for i in g['itens'] if i['img']][:9]
+    grade = ''.join(f'<span><img src="{x}" alt=""></span>' for x in fotos)
+    return f'''<section class="pg capa">{topo()}<div class="cp"><div class="cpt"><div class="tp">Catálogo técnico 2026</div><h1>Grampos, pinos e pregos.<br>E as máquinas para usar.</h1>
+<p>Fornecedor de fixação para indústria e revenda desde 1993. Oficina própria no Rio de Janeiro: peças e conserto depois da garantia.</p>
+<div class="mn">{''.join(f"<span>{m}</span>" for m in menus_)}</div></div><div class="grade">{grade}</div></div>
+{rodape("GGE Grampeadores e Grampos Especiais Ltda · CNPJ 72.373.046/0001-67 · Rua da Regeneração, 331, Bonsucesso, Rio de Janeiro – RJ")}</section>'''
+
+def sumario(entradas):
+    linhas = ''
+    atual = None
+    for menu, nome, pg in entradas:
+        if menu != atual:
+            linhas += f'<div class="sm-m">{e(menu)}</div>'; atual = menu
+        linhas += f'<div class="sm-l"><span>{e(nome)}</span><i></i><b>{pg}</b></div>'
+    return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo técnico 2026</div><h1>Sumário</h1></div></div><div class="sm">{linhas}</div>{rodape("Cada folha tem um QR code: aponte a câmera para abrir a página do produto, com fotos, preço e WhatsApp do vendedor.", 2)}</section>'
+
+def capa_categoria(menu, grupos_menu, num):
+    blocos = ''
+    for g in grupos_menu:
+        cards = ''
+        for i in g['itens']:
+            im = '<img src="%s" alt="">' % img(i['img'], 400) if i['img'] else ''
+            cards += '<div class="cc"><span class="cf">%s</span><b>%s</b><small>%s</small></div>' % (im, e(i['nome']), e(i['tipo']))
+        desc = '<p>%s</p>' % e(g['desc']) if g['desc'] else ''
+        blocos += '<div class="cg-b"><h3>%s</h3>%s<div class="ccs">%s</div></div>' % (e(g['titulo']), desc, cards)
+    return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo técnico 2026</div><h1>{e(menu)}</h1></div></div><div class="cat-c">{blocos}</div>{rodape("GGE Grampeadores · desde 1993", num)}</section>'
+
+def lista_acessorios(fs, num):
+    linhas = ''
+    for menu, grupo, slug, nome, tf, d, med in fs:
+        f = d['ficha']
+        im = img(d['imgs'][0], 300) if d['imgs'] else None
+        foto = '<span class="la-f"><img src="%s" alt=""></span>' % im if im else '<span class="la-f"></span>'
+        dados = ' · '.join(f"{k}: {v}" for k, v in f.items() if k not in ('Código', 'Marca', 'Origem'))
+        uso = d['topicos'][0] if d['topicos'] else ''
+        linhas += f'<div class="la">{foto}<div><div class="tp">{e(d["tipo"])}</div><b>{e(d["nome"])}</b><p>{e(uso)}</p><small>{e(dados)}</small></div></div>'
+    return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo técnico 2026</div><h1>ACESSÓRIOS</h1></div></div><div class="las">{linhas}</div>{rodape("Ar comprimido e lubrificação para as suas ferramentas. Preço e disponibilidade com o vendedor GGE.", num)}</section>'
+
+CSS = FONT_CSS + r'''
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;display:flex;flex-direction:column;background:#fff}
+.fundo{position:absolute;right:-30mm;bottom:10mm;width:170mm;height:170mm;object-fit:contain;mix-blend-mode:multiply;z-index:0}
+.topo{background:#ECECEC;display:flex;align-items:center;justify-content:space-between;padding:6mm 12mm;position:relative;z-index:1}
+.topo .logo{height:10mm}
+.topo .cont{font-size:7.6pt;text-align:right;line-height:1.5;color:#3a3a3a}
+.faixa{position:relative;z-index:1;margin:6mm 12mm 0;background:#F4F4F5;border-left:3mm solid var(--cor);padding:4mm 6mm;display:flex;justify-content:space-between;align-items:center;border-radius:0 2mm 2mm 0}
+.faixa .tp{font-size:8.5pt;color:#595959;font-weight:500}
+.faixa h1{font-family:'Days One';font-weight:400;font-size:20pt;line-height:1.15;margin-top:1mm}
+.faixa .mk{font-size:8pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#3a3a3a;border:.3mm solid #c9c9c9;border-radius:10mm;padding:1mm 3mm;background:#fff;white-space:nowrap}
+.corpo{position:relative;z-index:1;flex:1;display:grid;grid-template-columns:76mm 1fr;gap:7mm;padding:6mm 12mm 0}
+.corpo.larga{grid-template-columns:62mm 1fr}
+.foto{background:#fff;border:.3mm solid #e4e4e7;border-radius:3mm;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:4mm}
+.foto img{max-width:100%;max-height:100%;object-fit:contain}
+.escolha{margin-top:4mm;background:#F4F4F5;border-left:1.2mm solid #FFE600;padding:3mm 4mm;font-size:9pt;line-height:1.45;border-radius:0 2mm 2mm 0}
+.escolha b{display:block;font-family:'Days One';font-weight:400;font-size:9.5pt;margin-bottom:1mm}
+h3{font-family:'Days One';font-weight:400;font-size:10pt;margin:5mm 0 2mm}
+.lst{list-style:none}
+.lst li{font-size:8.6pt;line-height:1.45;padding:1.2mm 0 1.2mm 5mm;position:relative;border-bottom:.2mm solid #eee}
+.lst li::before{content:"";position:absolute;left:0;top:2.4mm;width:2.4mm;height:2.4mm;border-radius:50%;background:#FFE600;border:.2mm solid #d8c400}
+.bloco{margin-bottom:4mm}
+.bt{font-family:'Days One';font-size:10pt;display:flex;align-items:center;gap:2mm;margin-bottom:2mm}
+.ci{width:7mm;height:7mm;border-radius:50%;background:#ECECEC;display:inline-flex;align-items:center;justify-content:center;font-size:9pt}
+.ci svg{width:4mm;height:4mm}
+table{width:100%;border-collapse:collapse;font-size:8.4pt}
+td,th{padding:1.5mm 2mm;border-bottom:.2mm solid #e4e4e7;vertical-align:top;text-align:left;line-height:1.35}
+td:first-child{color:#595959;width:36%}
+table.med th{font-size:7.6pt;color:#595959;font-weight:600;background:#F4F4F5}
+table.med td:first-child{width:auto;color:#111}
+table.med td.md{font-family:'Days One';white-space:nowrap}
+table.med td:nth-child(2){white-space:nowrap;color:#595959}
+.chips{display:flex;flex-wrap:wrap;gap:1.4mm}
+.chips span{font-size:7.8pt;border:.25mm solid #d4d4d8;border-radius:10mm;padding:.8mm 2.4mm;background:#fff}
+.cod{font-size:7.6pt;color:#595959;margin:-1mm 0 4mm}
+.tec{display:flex;gap:3mm;align-items:center;margin-top:4mm;font-size:7.6pt;color:#595959;line-height:1.4}
+.cg{flex:none;width:22mm;height:22mm;border-radius:50%;background:#ECECEC;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cg img{width:80%;height:80%;object-fit:contain;mix-blend-mode:multiply}
+.qr{display:flex;gap:4mm;align-items:center;margin-top:3mm;padding:3mm;border:.3mm solid #e4e4e7;border-radius:3mm;background:rgba(255,255,255,.9);font-size:8pt;line-height:1.4}
+.qr img{width:22mm;height:22mm}
+.qr b{display:block;font-family:'Days One';font-weight:400;font-size:9pt}
+.qr .url{display:block;color:#595959;font-size:7.4pt;margin-top:1mm;word-break:break-all}
+.rod{position:relative;z-index:1;margin-top:auto;background:#ECECEC;border-top:.8mm solid #FFE600;display:flex;align-items:center;gap:4mm;padding:3.5mm 12mm}
+.rod .ico{flex:none;width:8mm;height:8mm;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.rod .ico svg{width:4.5mm;height:4.5mm}
+.rtx{flex:1;font-size:7.6pt;line-height:1.45;color:#3a3a3a}
+.logo-p{height:5.5mm}
+.num{font-family:'Days One';font-size:9pt;margin-left:2mm}
+.capa .cp{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8mm;padding:18mm 12mm 10mm;align-items:center}
+.capa .tp{font-size:10pt;color:#595959;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.capa h1{font-family:'Days One';font-weight:400;font-size:28pt;line-height:1.12;margin:4mm 0 6mm}
+.capa p{font-size:10.5pt;line-height:1.55;color:#3a3a3a}
+.capa .mn{display:flex;flex-wrap:wrap;gap:2mm;margin-top:8mm}
+.capa .mn span{font-family:'Days One';font-size:10pt;background:#FFE600;padding:1.6mm 4mm;border-radius:10mm}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.grade span{aspect-ratio:1/1;background:#fff;border:.3mm solid #e4e4e7;border-radius:3mm;display:flex;align-items:center;justify-content:center;padding:2mm}
+.grade img{max-width:100%;max-height:100%;object-fit:contain}
+.sm{flex:1;padding:6mm 12mm;columns:2;column-gap:10mm}
+.sm-m{font-family:'Days One';font-size:11pt;margin:3mm 0 1.5mm;break-after:avoid;border-bottom:.6mm solid #FFE600;padding-bottom:1mm}
+.sm-l{display:flex;align-items:baseline;gap:1.5mm;font-size:8.2pt;padding:.7mm 0;break-inside:avoid}
+.sm-l i{flex:1;border-bottom:.25mm dotted #bbb}
+.sm-l b{font-weight:600}
+.cat-c{flex:1;padding:5mm 12mm 0}
+.cg-b{margin-bottom:4mm}
+.cg-b h3{margin:2mm 0 1mm}
+.cg-b p{font-size:8pt;color:#595959;margin-bottom:2mm}
+.ccs{display:grid;grid-template-columns:repeat(6,1fr);gap:2.5mm}
+.cc{display:flex;flex-direction:column;gap:.6mm}
+.cf{aspect-ratio:1/1;background:#fff;border:.3mm solid #e4e4e7;border-radius:2mm;display:flex;align-items:center;justify-content:center;padding:1.5mm}
+.cf img{max-width:100%;max-height:100%;object-fit:contain}
+.cc b{font-family:'Days One';font-weight:400;font-size:7.4pt;line-height:1.2}
+.cc small{font-size:6.4pt;color:#595959;line-height:1.2}
+.las{flex:1;padding:5mm 12mm 0;display:grid;grid-template-columns:1fr 1fr;gap:3mm 7mm;align-content:start}
+.la{display:flex;gap:3mm;align-items:flex-start;border-bottom:.2mm solid #e4e4e7;padding-bottom:3mm}
+.la-f{flex:none;width:20mm;height:20mm;border-radius:2mm;background:#F4F4F5;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.la-f img{max-width:100%;max-height:100%;object-fit:contain}
+.la .tp{font-size:7pt;color:#595959}
+.la b{font-family:'Days One';font-weight:400;font-size:9.5pt}
+.la p{font-size:8pt;line-height:1.4;margin-top:.6mm}
+.la small{display:block;font-size:7pt;color:#595959;margin-top:.6mm}
+'''
+
+def doc(secoes, titulo):
+    return f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>{e(titulo)}</title><style>{CSS}</style></head><body>{"".join(secoes)}</body></html>'
+
+def main():
+    grupos = menus()
+    folhas = []  # (menu, grupo, slug, nome, tipo_folha, d, medidas)
+    vistos = set()
+    for g in grupos:
+        for it in g['itens']:
+            slug = it['href'].strip('/')
+            if slug in vistos: continue
+            s = pagina(slug)
+            if not s: continue
+            vistos.add(slug)
+            d = ler(s)
+            if d['maquina']: tf = 'maquina'; med = []
+            elif d['medidas'] and len(d['medidas']) > 1:
+                tf = 'linha'; med = []
+                for href, rot in d['medidas']:
+                    sm = pagina(href)
+                    if sm: med.append((txt(rot), ler(sm)))
+            else: tf = 'acessorio'; med = []
+            folhas.append((g['menu'], g['titulo'], slug, it['nome'] or d['nome'], tf, d, med))
+    render = []
+    # individuais
+    indiv = []
+    for menu, grupo, slug, nome, tf, d, med in folhas:
+        sec = folha_maquina(slug, d) if tf == 'maquina' else folha_linha(slug, d, med) if tf == 'linha' else folha_acessorio(slug, d)
+        indiv.append((slug, doc([sec], f'Catálogo GGE · {nome}')))
+    # completo, com números de página
+    secoes, entradas = [], []
+    pgn = 3
+    porm = {}
+    for f in folhas: porm.setdefault(f[0], []).append(f)
+    plano = []
+    for menu in porm:
+        if menu == 'ACESSÓRIOS':
+            plano.append(('lista_acess', porm[menu], pgn)); entradas.append((menu, 'Acessórios de ar comprimido e lubrificação', pgn)); pgn += 1
+            continue
+        plano.append(('capa_cat', menu, pgn)); pgn += 1
+        for f in porm[menu]:
+            plano.append(('folha', f, pgn)); entradas.append((menu, f[3], pgn)); pgn += 1
+    secoes.append(capa(grupos)); secoes.append(sumario(entradas))
+    for item in plano:
+        if item[0] == 'lista_acess':
+            secoes.append(lista_acessorios(item[1], item[2])); continue
+        if item[0] == 'capa_cat':
+            secoes.append(capa_categoria(item[1], [g for g in grupos if g['menu'] == item[1]], item[2]))
+        else:
+            menu, grupo, slug, nome, tf, d, med = item[1]
+            secoes.append(folha_maquina(slug, d, item[2]) if tf == 'maquina' else folha_linha(slug, d, med, item[2]) if tf == 'linha' else folha_acessorio(slug, d, item[2]))
+    completo = doc(secoes, 'Catálogo técnico GGE 2026')
+    saida = os.path.join(RAIZ, 'saida'); os.makedirs(saida, exist_ok=True)
+    so = [x for x in sys.argv[1:]]
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(); pg = b.new_page()
+        for slug, h in indiv:
+            if so and slug not in so and so != ['completo']: continue
+            if so == ['completo']: break
+            pg.set_content(h, wait_until='networkidle'); pg.pdf(path=os.path.join(OUT, slug + '.pdf'), format='A4', print_background=True, prefer_css_page_size=True)
+        if not so or so == ['completo']:
+            pg.set_content(completo, wait_until='networkidle', timeout=180000)
+            pg.pdf(path=os.path.join(saida, 'Catalogo GGE 2026.pdf'), format='A4', print_background=True, prefer_css_page_size=True)
+        b.close()
+    json.dump([(f[0], f[2], f[3], f[4]) for f in folhas], open(os.path.join(saida, 'catalogos.json'), 'w'), ensure_ascii=False, indent=0)
+    print(len(folhas), 'folhas;', pgn - 1, 'páginas no completo')
+
+if __name__ == '__main__':
+    main()

@@ -204,3 +204,7 @@ footer .ic path,footer .ic circle,footer .ic rect,footer .ic polyline,footer .ic
 .faq-i summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:999px;background:var(--y);display:flex;align-items:center;justify-content:center;font-weight:700;line-height:22px;text-align:center}
 .faq-i[open] summary::after{content:"–"}
 .faq-i p{padding:0 16px 14px;font-size:14px;color:#3f3f46;line-height:1.6}
+.catpdf{margin-top:12px}
+.catpdf a{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid var(--input);border-radius:var(--r-sm);font-size:14px;font-weight:500;text-decoration:none;background:#fff;box-shadow:var(--sh-sm)}
+.catpdf a::before{content:"";width:8px;height:20px;border-radius:2px;background:var(--y)}
+.catpdf a:hover{background:var(--muted)}
