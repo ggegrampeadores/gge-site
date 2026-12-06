@@ -228,20 +228,36 @@ FOTOS_BASE = 'https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/
 def capa(grupos):
     grade = ''.join(f'<span><img src="{img(FOTOS_BASE + x, 500)}" alt=""></span>' for x in CAPA_FOTOS)
     return (f'<section class="pg capa">{topo()}<div class="cp">'
-            '<h1>GGE Grampeadores - Catálogo 2027 - I</h1>'
-            '<div class="sub">Grampos, pinos e pregos. E as máquinas para usar.</div>'
+            '<h1>GGE Grampeadores<br>Catálogo 2027 - I</h1>'
+            '<div class="sub">Grampos, Pinos, Pregos - Máquinas e insumos.</div>'
             '<p>A GGE Grampeadores e Grampos Especiais foi fundada em 1993 e, desde então, é especializada em fixação: fabrica, importa e revende grampos, pinos, pregos e as máquinas que os aplicam.</p>'
             '<p>Atende indústrias em todo o Brasil e, agora, também o consumidor do varejo, nas vendas digitais. Tem a matriz no Rio de Janeiro – RJ e duas filiais em São Paulo – SP, além de oficina própria, com peças e conserto depois da garantia.</p>'
             f'<div class="grade">{grade}</div></div>{rodape(None)}</section>')
 
+SUMARIO_MENU = {'PINO': 'Pinos - Pinadores', 'GRAMPO': 'Grampos - Grampeadores', 'PREGO': 'Pregos - Pregadores', 'ACESSÓRIOS': 'Acessórios'}
+CAPA_MENU = {'PINO': 'PINOS', 'GRAMPO': 'GRAMPOS', 'PREGO': 'PREGOS'}
+
 def sumario(entradas):
-    linhas = ''
-    atual = None
+    # monta itens (cabeçalho de seção = 2,5 linhas) e divide em duas colunas explícitas
+    itens, atual = [], None
     for menu, nome, pg in entradas:
         if menu != atual:
-            linhas += f'<div class="sm-m">{e(menu)}</div>'; atual = menu
-        linhas += f'<div class="sm-l"><span>{e(nome)}</span><i></i><b>{pg}</b></div>'
-    return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo Técnico GGE 2027</div><h1>Sumário</h1></div></div><div class="sm">{linhas}</div>{rodape(None, 2)}</section>'
+            itens.append(('h', menu, None)); atual = menu
+        itens.append(('l', nome, pg))
+    peso = lambda it: 2.5 if it[0] == 'h' else 1
+    total, acum, corte = sum(map(peso, itens)), 0, len(itens)
+    for i, it in enumerate(itens):
+        if acum + peso(it) > total / 2: corte = i; break
+        acum += peso(it)
+    def col(lst):
+        out = ''
+        if lst and lst[0][0] == 'l':  # coluna começa no meio de uma seção: alinha com o 1º item da coluna esquerda
+            out += '<div class="sm-m" style="visibility:hidden">&nbsp;</div>'
+        for t, nome, pg in lst:
+            out += (f'<div class="sm-m">{e(SUMARIO_MENU.get(nome, nome))}</div>' if t == 'h'
+                    else f'<div class="sm-l"><span>{e(nome)}</span><i></i><b>{pg}</b></div>')
+        return f'<div>{out}</div>'
+    return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo Técnico GGE 2027</div><h1>Sumário</h1></div></div><div class="sm">{col(itens[:corte])}{col(itens[corte:])}</div>{rodape(None, 2)}</section>'
 
 def capa_categoria(menu, grupos_menu, num):
     blocos = ''
@@ -252,7 +268,7 @@ def capa_categoria(menu, grupos_menu, num):
             cards += '<div class="cc"><span class="cf">%s</span><b>%s</b><small>%s</small></div>' % (im, e(i['nome']), e(i['tipo']))
         desc = '<p>%s</p>' % e(g['desc']) if g['desc'] else ''
         blocos += '<div class="cg-b"><h3>%s</h3>%s<div class="ccs">%s</div></div>' % (e(g['titulo']), desc, cards)
-    return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo Técnico GGE 2027</div><h1>{e(menu)}</h1></div></div><div class="cat-c">{blocos}</div>{rodape(None, num)}</section>'
+    return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo Técnico GGE 2027</div><h1>{e(CAPA_MENU.get(menu, menu))}</h1></div></div><div class="cat-c{' pinos' if menu == 'PINO' else ''}">{blocos}</div>{rodape(None, num)}</section>'
 
 def lista_acessorios(fs, num):
     linhas = ''
@@ -326,13 +342,14 @@ table.med td:nth-child(2){white-space:nowrap;color:#595959}
 .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
 .grade span{aspect-ratio:1/1;background:#fff;border:.3mm solid #e4e4e7;border-radius:3mm;display:flex;align-items:center;justify-content:center;padding:2mm}
 .grade img{max-width:100%;max-height:100%;object-fit:contain}
-.sm{flex:1;padding:6mm 12mm;columns:2;column-gap:10mm}
+.sm{flex:1;padding:6mm 12mm;display:grid;grid-template-columns:1fr 1fr;column-gap:10mm;align-content:start}
 .sm-m{font-family:'Days One';font-size:11pt;margin:3mm 0 1.5mm;break-after:avoid;border-bottom:.6mm solid #FFE600;padding-bottom:1mm}
 .sm-l{display:flex;align-items:baseline;gap:1.5mm;font-size:8.2pt;padding:.7mm 0;break-inside:avoid}
 .sm-l i{flex:1;border-bottom:.25mm dotted #bbb}
 .sm-l b{font-weight:600}
 .cat-c{flex:1;padding:5mm 12mm 0}
 .cg-b{margin-bottom:4mm}
+.cat-c.pinos .cg-b{margin-bottom:9mm}
 .cg-b h3{margin:2mm 0 1mm}
 .cg-b p{font-size:8pt;color:#595959;margin-bottom:2mm}
 .ccs{display:grid;grid-template-columns:repeat(6,1fr);gap:2.5mm}
