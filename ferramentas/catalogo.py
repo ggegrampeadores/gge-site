@@ -133,10 +133,19 @@ def rodape(texto=None, num=None):
             f'<b>E-mail e site:</b> comercial@ggegrampeadores.com.br · ggegrampeadores.com.br<br><b>Redes sociais:</b> {e(REDES)}</div>'
             f'<div class="rdir"><span class="tc">{TITULO_CAT}</span>{n}</div></div>')
 
+def titulo_h1(titulo):
+    m = re.match(r'(.+?)\s*\(([^()]+)\)\s*$', titulo)
+    if not m: return e(titulo)
+    base, resto = m.group(1), m.group(2)
+    if re.fullmatch(r'caixa com [\d.]+', resto):
+        un = next((u for k, u in (('pino', 'pinos'), ('grampo', 'grampos'), ('prego', 'pregos')) if k in base.lower()), '')
+        resto = (resto + ' ' + un).strip()
+    return f'{e(base)}<br><span class="h1b">{e(resto)}</span>'
+
 def faixa(tipo, titulo, mk):
     cor = CORES.get(mk, '#BDBDBD')
     m = f'<span class="mk">{e(mk)}</span>' if mk else ''
-    return f'<div class="faixa" style="--cor:{cor}"><div><div class="tp">{e(tipo)}</div><h1>{e(titulo)}</h1></div>{m}</div>'
+    return f'<div class="faixa" style="--cor:{cor}"><div><div class="tp">{e(tipo)}</div><h1>{titulo_h1(titulo)}</h1></div>{m}</div>'
 
 def tabela(pares):
     return '<table>' + ''.join(f'<tr><td>{e(a)}</td><td>{e(b)}</td></tr>' for a, b in pares) + '</table>'
@@ -144,8 +153,10 @@ def tabela(pares):
 def chips(lst):
     return '<div class="chips">' + ''.join(f'<span>{e(x)}</span>' for x in lst) + '</div>'
 
-def bloco_qr(url, legenda):
-    return f'<div class="qr"><img src="{qr(url)}" alt="QR"><div><b>Aponte a câmera</b>{e(legenda)}<span class="url">{e(url.replace("https://", ""))}</span></div></div>'
+def bloco_qr(url, vista=True):
+    # vista explodida só existe para máquina com peças de reposição; insumo e acessório não têm
+    itens = 'vídeo, vista explodida das peças, compra segura' if vista else 'vídeo, compra segura'
+    return f'<div class="qr"><img src="{qr(url)}" alt="QR"><div><b>Aponte a câmera do seu celular</b>Abra a página deste produto. Além deste catálogo, você tem: {itens} e todo o site da GGE Grampeadores.</div></div>'
 
 def folha_maquina(slug, d, num=None):
     f = d['ficha']; mk = marca(d['nome'], f.get('Marca'))
@@ -167,8 +178,13 @@ def folha_maquina(slug, d, num=None):
         dir_ += '<div class="bloco"><div class="bt">Insumos que servem (na GGE tem sempre)</div>' + chips(d['insumos'][:24]) + '</div>'
     cod = f.get('Código', '')
     if cod: dir_ += f'<div class="cod">Código {e(cod)}</div>'
-    dir_ += bloco_qr(SITE + '/' + slug, 'Página do produto: fotos, ficha completa, preço e WhatsApp do vendedor.')
+    dir_ += bloco_qr(SITE + '/' + slug, vista=not d['sem_pecas'])
     return folha(d['tipo'], d['nome'], mk, esq, dir_, rod, foto, num, foto_url=(d['imgs'] or [None])[0])
+
+# máquinas que usam a linha e não estão no site (fonte: site do fabricante)
+MAQS_EXTRA = {
+    'micropinos-0-64-airfix-caixa-com-10-000': ['Pacar PI MP 622 (12 a 22 mm)', 'Pacar PI MP 630 (12 a 30 mm)'],
+}
 
 def folha_linha(slug, d, medidas, num=None):
     f0 = medidas[0][1]['ficha'] if medidas else d['ficha']
@@ -194,8 +210,9 @@ def folha_linha(slug, d, medidas, num=None):
     if caract: esq += '<h3>Características</h3><ul class="lst">' + ''.join(f'<li>{e(t)}</li>' for t in caract) + '</ul>'
     dir_ = '<div class="bloco"><div class="bt">Dados da linha</div>' + tabela(comuns) + '</div>'
     dir_ += '<div class="bloco"><div class="bt">Medidas disponíveis e para que serve cada uma</div><table class="med"><tr><th>Medida</th><th>Dimensão</th><th>Aplicação</th></tr>' + ''.join(linhas) + '</table></div>'
+    maqs += [m for m in MAQS_EXTRA.get(slug, []) if m not in maqs]
     if maqs: dir_ += '<div class="bloco"><div class="bt">Máquinas que usam esta linha</div>' + chips(maqs[:24]) + '</div>'
-    dir_ += bloco_qr(SITE + '/' + slug, 'Página da linha: todas as medidas, preço e WhatsApp do vendedor.')
+    dir_ += bloco_qr(SITE + '/' + slug, vista=False)
     rod = 'Insumos com 6 meses de garantia GGE. Na GGE tem sempre: insumo para a sua produção não parar.'
     return folha(d['tipo'].split(' · ')[0], titulo, mk, esq, dir_, rod, foto, num, larga=True, foto_url=(d['imgs'] or [None])[0])
 
@@ -205,7 +222,7 @@ def folha_acessorio(slug, d, num=None):
     if d['topicos']: esq += '<h3>Para que serve</h3><ul class="lst">' + ''.join(f'<li>{e(t)}</li>' for t in d['topicos'][:5]) + '</ul>'
     dir_ = '<div class="bloco"><div class="bt">Dados</div>' + tabela([(k, v) for k, v in f.items() if k != 'Código']) + '</div>'
     if f.get('Código'): dir_ += f'<div class="cod">Código {e(f["Código"])}</div>'
-    dir_ += bloco_qr(SITE + '/' + slug, 'Página do produto e WhatsApp do vendedor.')
+    dir_ += bloco_qr(SITE + '/' + slug, vista=False)
     return folha(d['tipo'], d['nome'], marca(d['nome'], f.get('Marca')), esq, dir_, 'Acessórios para ar comprimido e lubrificação das suas ferramentas. Fale com o vendedor GGE.', foto, num, foto_url=(d['imgs'] or [None])[0])
 
 def folha(tipo, titulo, mk, esq, dir_, rod, foto, num, larga=False, foto_url=None):
@@ -330,8 +347,8 @@ table.med td:nth-child(2){white-space:nowrap;color:#595959}
 .chips span{font-size:7.8pt;border:.25mm solid #d4d4d8;border-radius:10mm;padding:.8mm 2.4mm;background:#fff}
 .cod{font-size:7.6pt;color:#595959;margin:-1mm 0 4mm}
 .tec{display:flex;gap:3mm;align-items:center;margin-top:4mm;font-size:7.6pt;color:#595959;line-height:1.4}
-.cg{flex:none;width:22mm;height:22mm;border-radius:50%;background:#ECECEC;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.cg img{width:80%;height:80%;object-fit:contain;mix-blend-mode:multiply}
+.cg{flex:none;width:30mm;height:30mm;border-radius:3mm;background:#ECECEC;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cg img{width:90%;height:90%;object-fit:contain;mix-blend-mode:multiply}
 .qr{display:flex;gap:4mm;align-items:center;margin-top:3mm;padding:3mm;border:.3mm solid #e4e4e7;border-radius:3mm;background:rgba(255,255,255,.9);font-size:8pt;line-height:1.4}
 .qr img{width:22mm;height:22mm}
 .qr b{display:block;font-family:'Days One';font-weight:400;font-size:9pt}
