@@ -28,7 +28,7 @@ LOGO = b64(os.path.join(RAIZ, 'public', 'kit', 'logo-gge.png'), 'image/png')
 FONT_CSS = "@font-face{font-family:'Days One';src:url(%s)}" % b64(os.path.join(FONTES, 'days.woff2'), 'font/woff2') + ''.join(
     "@font-face{font-family:Inter;font-weight:%s00;src:url(%s)}" % (w, b64(os.path.join(FONTES, f'i{w}.woff2'), 'font/woff2')) for w in '4567')
 
-CORES = {'Airfix': '#F28C00', 'Pacar': '#0057A8', 'PDR': '#D7262E', 'Denzel': '#D7262E', 'MTX': '#E30613',
+CORES = {'Ultra': '#8DC63F', 'Airfix': '#F28C00', 'Pacar': '#D7262E', 'PDR': '#1B2A6B', 'Denzel': '#D7262E', 'MTX': '#E30613',
          'Bostitch': '#111111', 'GGE': '#FFE600', 'Bacchi': '#6B6B6B'}
 
 def pagina(slug):
@@ -120,12 +120,18 @@ def menus():
 # ---------------------------------------------------------------- conteúdo de cada folha
 ICON_CHAVE = '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>'
 
-def topo():
-    return f'''<div class="topo"><img class="logo" src="{LOGO}" alt="GGE"><div class="cont">(21) 99376-8419 · (11) 96610-3175 · (21) 3977-5277<br>comercial@ggegrampeadores.com.br · ggegrampeadores.com.br</div></div>'''
+TITULO_CAT = 'Catálogo Técnico GGE 2027'
+REDES = 'Instagram @gge.grampeadores · Facebook /ggegrampeadores1 · YouTube @GGEGrampeadores'
 
-def rodape(texto, num=None):
+def topo():
+    return f'<div class="topo"><img class="logo" src="{LOGO}" alt="GGE"></div>'
+
+def rodape(texto=None, num=None):
+    nota = f'<div class="nota"><span class="ico">{ICON_CHAVE}</span><div>{e(texto)}</div></div>' if texto else ''
     n = f'<span class="num">{num}</span>' if num else ''
-    return f'''<div class="rod"><span class="ico">{ICON_CHAVE}</span><div class="rtx">{e(texto)}</div><img class="logo-p" src="{LOGO}" alt="">{n}</div>'''
+    return (f'{nota}<div class="rod"><div class="rtx"><b>WhatsApps:</b> (21) 99376-8419 · (11) 96610-3175<br><b>Telefone fixo:</b> (21) 3977-5277<br>'
+            f'<b>E-mail e site:</b> comercial@ggegrampeadores.com.br · ggegrampeadores.com.br<br><b>Redes sociais:</b> {e(REDES)}</div>'
+            f'<div class="rdir"><span class="tc">{TITULO_CAT}</span>{n}</div></div>')
 
 def faixa(tipo, titulo, mk):
     cor = CORES.get(mk, '#BDBDBD')
@@ -207,16 +213,26 @@ def folha(tipo, titulo, mk, esq, dir_, rod, foto, num, larga=False, foto_url=Non
     cls = 'corpo larga' if larga else 'corpo'
     return f'<section class="pg">{fundo}{topo()}{faixa(tipo, titulo, mk)}<div class="{cls}"><div class="esq">{esq}</div><div class="dir">{dir_}</div></div>{rodape(rod, num)}</section>'
 
+CAPA_FOTOS = [
+    'pino/micropino-064/micropino-airfix-01-principal.jpg',
+    'pino/pinadores/airfix-pa-064/micropinador-airfix-pa-064-01-principal.jpg',
+    'grampo/grampo-80-gge-caixa-5000/80-08/grampo-80-08-gge-caixa-5000-02.jpg',
+    'pino/pino-f-airfix-caixa-5000/f30/pnf30cx5-01-principal.jpg',
+    'pino/pino-f-gge-caixa-3000/f30/pino-f30-gge-caixa-3000-01-principal.jpg',
+    'prego/pregadores/airfix-a80-black/pregador-airfix-a80-black-01-principal.jpg',
+    'prego/prego-2-5-e-2-7/2-5/prego-2-5-rolo-airfix-01-principal.jpg',
+    'pino/pinadores/pdr-pro-621/gdor621-01-principal.jpg',
+    'pino/pinadores/airfix-ultra-f50-90/pndorbatult-01-principal.jpg']
+FOTOS_BASE = 'https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/'
+
 def capa(grupos):
-    menus_ = []
-    for g in grupos:
-        if g['menu'] not in menus_: menus_.append(g['menu'])
-    fotos = [img(i['img'], 500) for g in grupos for i in g['itens'] if i['img']][:9]
-    grade = ''.join(f'<span><img src="{x}" alt=""></span>' for x in fotos)
-    return f'''<section class="pg capa">{topo()}<div class="cp"><div class="cpt"><div class="tp">Catálogo técnico 2026</div><h1>Grampos, pinos e pregos.<br>E as máquinas para usar.</h1>
-<p>Fornecedor de fixação para indústria e revenda desde 1993. Oficina própria no Rio de Janeiro: peças e conserto depois da garantia.</p>
-<div class="mn">{''.join(f"<span>{m}</span>" for m in menus_)}</div></div><div class="grade">{grade}</div></div>
-{rodape("GGE Grampeadores e Grampos Especiais Ltda · CNPJ 72.373.046/0001-67 · Rua da Regeneração, 331, Bonsucesso, Rio de Janeiro – RJ")}</section>'''
+    grade = ''.join(f'<span><img src="{img(FOTOS_BASE + x, 500)}" alt=""></span>' for x in CAPA_FOTOS)
+    return (f'<section class="pg capa">{topo()}<div class="cp">'
+            '<h1>GGE Grampeadores - Catálogo 2027 - I</h1>'
+            '<div class="sub">Grampos, pinos e pregos. E as máquinas para usar.</div>'
+            '<p>A GGE Grampeadores e Grampos Especiais foi fundada em 1993 e, desde então, é especializada em fixação: fabrica, importa e revende grampos, pinos, pregos e as máquinas que os aplicam.</p>'
+            '<p>Atende indústrias em todo o Brasil e, agora, também o consumidor do varejo, nas vendas digitais. Tem a matriz no Rio de Janeiro – RJ e duas filiais em São Paulo – SP, além de oficina própria, com peças e conserto depois da garantia.</p>'
+            f'<div class="grade">{grade}</div></div>{rodape(None)}</section>')
 
 def sumario(entradas):
     linhas = ''
@@ -225,7 +241,7 @@ def sumario(entradas):
         if menu != atual:
             linhas += f'<div class="sm-m">{e(menu)}</div>'; atual = menu
         linhas += f'<div class="sm-l"><span>{e(nome)}</span><i></i><b>{pg}</b></div>'
-    return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo técnico 2026</div><h1>Sumário</h1></div></div><div class="sm">{linhas}</div>{rodape("Cada folha tem um QR code: aponte a câmera para abrir a página do produto, com fotos, preço e WhatsApp do vendedor.", 2)}</section>'
+    return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo Técnico GGE 2027</div><h1>Sumário</h1></div></div><div class="sm">{linhas}</div>{rodape(None, 2)}</section>'
 
 def capa_categoria(menu, grupos_menu, num):
     blocos = ''
@@ -236,7 +252,7 @@ def capa_categoria(menu, grupos_menu, num):
             cards += '<div class="cc"><span class="cf">%s</span><b>%s</b><small>%s</small></div>' % (im, e(i['nome']), e(i['tipo']))
         desc = '<p>%s</p>' % e(g['desc']) if g['desc'] else ''
         blocos += '<div class="cg-b"><h3>%s</h3>%s<div class="ccs">%s</div></div>' % (e(g['titulo']), desc, cards)
-    return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo técnico 2026</div><h1>{e(menu)}</h1></div></div><div class="cat-c">{blocos}</div>{rodape("GGE Grampeadores · desde 1993", num)}</section>'
+    return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo Técnico GGE 2027</div><h1>{e(menu)}</h1></div></div><div class="cat-c">{blocos}</div>{rodape(None, num)}</section>'
 
 def lista_acessorios(fs, num):
     linhas = ''
@@ -247,7 +263,7 @@ def lista_acessorios(fs, num):
         dados = ' · '.join(f"{k}: {v}" for k, v in f.items() if k not in ('Código', 'Marca', 'Origem'))
         uso = d['topicos'][0] if d['topicos'] else ''
         linhas += f'<div class="la">{foto}<div><div class="tp">{e(d["tipo"])}</div><b>{e(d["nome"])}</b><p>{e(uso)}</p><small>{e(dados)}</small></div></div>'
-    return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo técnico 2026</div><h1>ACESSÓRIOS</h1></div></div><div class="las">{linhas}</div>{rodape("Ar comprimido e lubrificação para as suas ferramentas. Preço e disponibilidade com o vendedor GGE.", num)}</section>'
+    return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo Técnico GGE 2027</div><h1>ACESSÓRIOS</h1></div></div><div class="las">{linhas}</div>{rodape("Ar comprimido e lubrificação para as suas ferramentas. Preço e disponibilidade com o vendedor GGE.", num)}</section>'
 
 CSS = FONT_CSS + r'''
 @page{size:A4;margin:0}
@@ -255,9 +271,8 @@ CSS = FONT_CSS + r'''
 body{font-family:Inter,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pg{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;display:flex;flex-direction:column;background:#fff}
 .fundo{position:absolute;right:-30mm;bottom:10mm;width:170mm;height:170mm;object-fit:contain;mix-blend-mode:multiply;z-index:0}
-.topo{background:#ECECEC;display:flex;align-items:center;justify-content:space-between;padding:6mm 12mm;position:relative;z-index:1}
-.topo .logo{height:10mm}
-.topo .cont{font-size:7.6pt;text-align:right;line-height:1.5;color:#3a3a3a}
+.topo{background:#ECECEC;display:flex;align-items:center;padding:5.5mm 12mm;position:relative;z-index:1;border-bottom:.9mm solid #000;box-shadow:inset 0 -.9mm 0 #FFE600}
+.topo .logo{height:12.5mm}
 .faixa{position:relative;z-index:1;margin:6mm 12mm 0;background:#F4F4F5;border-left:3mm solid var(--cor);padding:4mm 6mm;display:flex;justify-content:space-between;align-items:center;border-radius:0 2mm 2mm 0}
 .faixa .tp{font-size:8.5pt;color:#595959;font-weight:500}
 .faixa h1{font-family:'Days One';font-weight:400;font-size:20pt;line-height:1.15;margin-top:1mm}
@@ -293,18 +308,21 @@ table.med td:nth-child(2){white-space:nowrap;color:#595959}
 .qr img{width:22mm;height:22mm}
 .qr b{display:block;font-family:'Days One';font-weight:400;font-size:9pt}
 .qr .url{display:block;color:#595959;font-size:7.4pt;margin-top:1mm;word-break:break-all}
-.rod{position:relative;z-index:1;margin-top:auto;background:#ECECEC;border-top:.8mm solid #FFE600;display:flex;align-items:center;gap:4mm;padding:3.5mm 12mm}
-.rod .ico{flex:none;width:8mm;height:8mm;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
-.rod .ico svg{width:4.5mm;height:4.5mm}
-.rtx{flex:1;font-size:7.6pt;line-height:1.45;color:#3a3a3a}
-.logo-p{height:5.5mm}
+.nota{position:relative;z-index:1;margin:auto 12mm 3mm;display:flex;align-items:center;gap:3mm;font-size:7.8pt;line-height:1.45;color:#3a3a3a;border-top:.3mm solid #e4e4e7;padding-top:3mm}
+.nota .ico{flex:none;width:8mm;height:8mm;border-radius:50%;background:#ECECEC;display:flex;align-items:center;justify-content:center}
+.nota .ico svg{width:4.5mm;height:4.5mm}
+.rod{position:relative;z-index:1;margin-top:auto;background:#ECECEC;display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;padding:4mm 12mm}
+.nota + .rod{margin-top:0}
+.rtx{font-size:7.6pt;line-height:1.6;color:#3a3a3a;white-space:nowrap}
+.rtx b{color:#111;font-weight:600}
+.rdir{display:flex;align-items:center;gap:3mm;white-space:nowrap}
+.tc{font-family:'Days One';font-size:8pt;color:#3a3a3a}
 .num{font-family:'Days One';font-size:9pt;margin-left:2mm}
-.capa .cp{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8mm;padding:18mm 12mm 10mm;align-items:center}
-.capa .tp{font-size:10pt;color:#595959;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-.capa h1{font-family:'Days One';font-weight:400;font-size:28pt;line-height:1.12;margin:4mm 0 6mm}
-.capa p{font-size:10.5pt;line-height:1.55;color:#3a3a3a}
-.capa .mn{display:flex;flex-wrap:wrap;gap:2mm;margin-top:8mm}
-.capa .mn span{font-family:'Days One';font-size:10pt;background:#FFE600;padding:1.6mm 4mm;border-radius:10mm}
+.capa .cp{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:16mm 12mm 8mm}
+.capa h1{font-family:'Days One';font-weight:400;font-size:24pt;line-height:1.15}
+.capa .sub{font-family:'Days One';font-size:13pt;color:#3a3a3a;margin:3mm 0 7mm}
+.capa p{font-size:10.5pt;line-height:1.6;color:#3a3a3a;max-width:165mm;margin-bottom:3mm}
+.capa .grade{margin-top:7mm;width:120mm}
 .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
 .grade span{aspect-ratio:1/1;background:#fff;border:.3mm solid #e4e4e7;border-radius:3mm;display:flex;align-items:center;justify-content:center;padding:2mm}
 .grade img{max-width:100%;max-height:100%;object-fit:contain}
@@ -333,6 +351,13 @@ table.med td:nth-child(2){white-space:nowrap;color:#595959}
 .la small{display:block;font-size:7pt;color:#595959;margin-top:.6mm}
 '''
 
+FORA = {'pdr-pro630'}
+def ajusta(h):
+    h = h.replace('Airfix Ultra F50/90', 'Ultra F50/90')
+    h = h.replace('<span>PDR PRO 630</span>', '')
+    h = re.sub(r'<div class="cc"><span class="cf">(?:<img[^>]*>)?</span><b>PDR PRO 630</b><small>[^<]*</small></div>', '', h)
+    return h
+
 def doc(secoes, titulo):
     return f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>{e(titulo)}</title><style>{CSS}</style></head><body>{"".join(secoes)}</body></html>'
 
@@ -343,7 +368,7 @@ def main():
     for g in grupos:
         for it in g['itens']:
             slug = it['href'].strip('/')
-            if slug in vistos: continue
+            if slug in vistos or slug in FORA: continue
             s = pagina(slug)
             if not s: continue
             vistos.add(slug)
@@ -361,7 +386,7 @@ def main():
     indiv = []
     for menu, grupo, slug, nome, tf, d, med in folhas:
         sec = folha_maquina(slug, d) if tf == 'maquina' else folha_linha(slug, d, med) if tf == 'linha' else folha_acessorio(slug, d)
-        indiv.append((slug, doc([sec], f'Catálogo GGE · {nome}')))
+        indiv.append((slug, ajusta(doc([sec], f'Catálogo GGE · {nome}'))))
     # completo, com números de página
     secoes, entradas = [], []
     pgn = 3
@@ -384,7 +409,7 @@ def main():
         else:
             menu, grupo, slug, nome, tf, d, med = item[1]
             secoes.append(folha_maquina(slug, d, item[2]) if tf == 'maquina' else folha_linha(slug, d, med, item[2]) if tf == 'linha' else folha_acessorio(slug, d, item[2]))
-    completo = doc(secoes, 'Catálogo técnico GGE 2026')
+    completo = ajusta(doc(secoes, 'Catálogo Técnico GGE 2027'))
     saida = os.path.join(RAIZ, 'saida'); os.makedirs(saida, exist_ok=True)
     so = [x for x in sys.argv[1:]]
     with sync_playwright() as pw:
@@ -395,7 +420,7 @@ def main():
             pg.set_content(h, wait_until='networkidle'); pg.pdf(path=os.path.join(OUT, slug + '.pdf'), format='A4', print_background=True, prefer_css_page_size=True)
         if not so or so == ['completo']:
             pg.set_content(completo, wait_until='networkidle', timeout=180000)
-            pg.pdf(path=os.path.join(saida, 'Catalogo GGE 2026.pdf'), format='A4', print_background=True, prefer_css_page_size=True)
+            pg.pdf(path=os.path.join(saida, 'Catalogo GGE 2027.pdf'), format='A4', print_background=True, prefer_css_page_size=True)
         b.close()
     json.dump([(f[0], f[2], f[3], f[4]) for f in folhas], open(os.path.join(saida, 'catalogos.json'), 'w'), ensure_ascii=False, indent=0)
     print(len(folhas), 'folhas;', pgn - 1, 'páginas no completo')
