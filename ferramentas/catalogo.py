@@ -259,6 +259,17 @@ def sumario(entradas):
         return f'<div>{out}</div>'
     return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo Técnico GGE 2027</div><h1>Sumário</h1></div></div><div class="sm">{col(itens[:corte])}{col(itens[corte:])}</div>{rodape(None, 2)}</section>'
 
+def partes_capa(grupos_menu, max_linhas=5):
+    # capa de categoria com mais de 5 linhas de cards (6 por linha) vira duas ou mais páginas, sem partir um grupo
+    partes, atual, linhas = [], [], 0
+    for g in grupos_menu:
+        n = -(-len(g['itens']) // 6)
+        if atual and linhas + n > max_linhas:
+            partes.append(atual); atual, linhas = [], 0
+        atual.append(g); linhas += n
+    if atual: partes.append(atual)
+    return partes
+
 def capa_categoria(menu, grupos_menu, num):
     blocos = ''
     for g in grupos_menu:
@@ -267,8 +278,9 @@ def capa_categoria(menu, grupos_menu, num):
             im = '<img src="%s" alt="">' % img(i['img'], 400) if i['img'] else ''
             cards += '<div class="cc"><span class="cf">%s</span><b>%s</b><small>%s</small></div>' % (im, e(i['nome']), e(i['tipo']))
         desc = '<p>%s</p>' % e(g['desc']) if g['desc'] else ''
-        blocos += '<div class="cg-b"><h3>%s</h3>%s<div class="ccs">%s</div></div>' % (e(g['titulo']), desc, cards)
-    return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo Técnico GGE 2027</div><h1>{e(CAPA_MENU.get(menu, menu))}</h1></div></div><div class="cat-c{' pinos' if menu == 'PINO' else ''}">{blocos}</div>{rodape(None, num)}</section>'
+        blocos += '<div class="cg-b"><h3>%s</h3>%s<div class="ccs" style="grid-template-columns:repeat(COLS,1fr)">%s</div></div>' % (e(g['titulo']), desc, cards)
+    blocos = blocos.replace('COLS', '6')
+    return f'<section class="pg">{topo()}<div class="faixa" style="--cor:#FFE600"><div><div class="tp">Catálogo Técnico GGE 2027</div><h1>{e(CAPA_MENU.get(menu, menu))}</h1></div></div><div class="cat-c">{blocos}</div>{rodape(None, num)}</section>'
 
 def lista_acessorios(fs, num):
     linhas = ''
@@ -348,8 +360,7 @@ table.med td:nth-child(2){white-space:nowrap;color:#595959}
 .sm-l i{flex:1;border-bottom:.25mm dotted #bbb}
 .sm-l b{font-weight:600}
 .cat-c{flex:1;padding:5mm 12mm 0}
-.cg-b{margin-bottom:4mm}
-.cat-c.pinos .cg-b{margin-bottom:9mm}
+.cg-b{margin-bottom:9mm}
 .cg-b h3{margin:2mm 0 1mm}
 .cg-b p{font-size:8pt;color:#595959;margin-bottom:2mm}
 .ccs{display:grid;grid-template-columns:repeat(6,1fr);gap:2.5mm}
@@ -374,6 +385,11 @@ def ajusta(h):
     h = h.replace('<span>PDR PRO 630</span>', '')
     h = re.sub(r'<div class="cc"><span class="cf">(?:<img[^>]*>)?</span><b>PDR PRO 630</b><small>[^<]*</small></div>', '', h)
     return h
+
+# capas de categoria: começa com 6 colunas e aumenta só até a página caber (rodapé visível)
+AJUSTA_JS = r'''for (const c of document.querySelectorAll('.cat-c')) { const pg = c.closest('.pg');
+  for (let n = 6; n <= 8; n++) { c.querySelectorAll('.ccs').forEach(g => g.style.gridTemplateColumns = 'repeat(' + n + ',1fr)');
+    if (pg.scrollHeight <= pg.clientHeight + 1) break; } }'''
 
 def doc(secoes, titulo):
     return f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>{e(titulo)}</title><style>{CSS}</style></head><body>{"".join(secoes)}</body></html>'
@@ -414,7 +430,8 @@ def main():
         if menu == 'ACESSÓRIOS':
             plano.append(('lista_acess', porm[menu], pgn)); entradas.append((menu, 'Acessórios de ar comprimido e lubrificação', pgn)); pgn += 1
             continue
-        plano.append(('capa_cat', menu, pgn)); pgn += 1
+        for parte in partes_capa([g for g in grupos if g['menu'] == menu]):
+            plano.append(('capa_cat', menu, pgn, parte)); pgn += 1
         for f in porm[menu]:
             plano.append(('folha', f, pgn)); entradas.append((menu, f[3], pgn)); pgn += 1
     secoes.append(capa(grupos)); secoes.append(sumario(entradas))
@@ -422,7 +439,7 @@ def main():
         if item[0] == 'lista_acess':
             secoes.append(lista_acessorios(item[1], item[2])); continue
         if item[0] == 'capa_cat':
-            secoes.append(capa_categoria(item[1], [g for g in grupos if g['menu'] == item[1]], item[2]))
+            secoes.append(capa_categoria(item[1], item[3], item[2]))
         else:
             menu, grupo, slug, nome, tf, d, med = item[1]
             secoes.append(folha_maquina(slug, d, item[2]) if tf == 'maquina' else folha_linha(slug, d, med, item[2]) if tf == 'linha' else folha_acessorio(slug, d, item[2]))
@@ -436,7 +453,9 @@ def main():
             if so == ['completo']: break
             pg.set_content(h, wait_until='networkidle'); pg.pdf(path=os.path.join(OUT, slug + '.pdf'), format='A4', print_background=True, prefer_css_page_size=True)
         if not so or so == ['completo']:
+            pg.emulate_media(media='print')
             pg.set_content(completo, wait_until='networkidle', timeout=180000)
+            pg.evaluate('document.fonts.ready'); pg.evaluate(AJUSTA_JS)
             pg.pdf(path=os.path.join(saida, 'Catalogo GGE 2027.pdf'), format='A4', print_background=True, prefer_css_page_size=True)
         b.close()
     json.dump([(f[0], f[2], f[3], f[4]) for f in folhas], open(os.path.join(saida, 'catalogos.json'), 'w'), ensure_ascii=False, indent=0)
