@@ -8,6 +8,7 @@ export default {
       beforeFiles: [{ source: '/', destination: '/p/index.html' }],
       afterFiles: [
         { source: '/blog/:slug([a-z0-9-]+)', destination: '/p/blog--:slug.html' },
+        { source: '/oficina/:slug([a-z0-9-]+)', destination: '/p/oficina--:slug.html' },
         { source: '/:slug([a-z0-9-]+)', destination: '/p/:slug.html' },
       ],
     };

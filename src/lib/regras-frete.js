@@ -2,7 +2,8 @@
 // - compra a partir de R$ 1.000 (preço dos produtos, sem mexer nele) com entrega na Grande Rio
 //   ou na Grande São Paulo: a GGE paga o frete;
 // - nenhum outro subsídio (saíram o grátis de R$ 500 nas capitais e o desconto de R$ 30 no Sul e Sudeste).
-// A GGE paga a opção mais barata. Quem escolher outra transportadora paga só a diferença.
+// A GGE paga só a opção mais barata. Quem escolher outra transportadora paga o frete dela inteiro
+// (Neco, 19/12: evita golpe e trabalho a mais).
 // Regiões = listas oficiais de municípios: RJ, LC estadual 184/2018 (22); SP, LC estadual 1.139/2011 (39).
 
 export const MINIMO_FRETE_GGE = 1000;
@@ -58,13 +59,11 @@ export async function cepNaRegiao(cep) {
 
 export async function aplicarRegras(cotacoes, cep, subtotal) {
   const gge = subtotal >= MINIMO_FRETE_GGE && cotacoes.length > 0 && (await cepNaRegiao(cep));
-  const maisBarato = gge ? Math.min(...cotacoes.map((q) => q.preco)) : 0;
+  const idGratis = gge ? cotacoes.reduce((a, b) => (b.preco < a.preco ? b : a)).id : null;
   return cotacoes.map((q) => {
-    let preco = q.preco, nota = '';
-    if (gge) {
-      preco = Math.max(0, q.preco - maisBarato);
-      nota = preco === 0 ? 'Frete por conta da GGE' : `A GGE paga R$ ${maisBarato.toFixed(2).replace('.', ',')}; você paga a diferença`;
-    }
+    const gratis = q.id === idGratis;
+    const preco = gratis ? 0 : q.preco;
+    const nota = gratis ? 'Frete por conta da GGE' : '';
     return { ...q, precoOriginal: q.preco, preco: Math.round(preco * 100) / 100, nota };
   });
 }

@@ -383,13 +383,13 @@ export const produtos = {
 "de": 6.05,
 "url": "/grampo-53-06-caixa-1000",
 "foto": "",
-"peso": 0.1,
+"peso": 0.061,
 "cm": [
-20,
-15,
-10
+8,
+7,
+3
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "peso do banco; caixa do grampo de alicate 5.000 (Bling)",
 "ean": null
 },
 "UNGR5308": {
@@ -400,13 +400,13 @@ export const produtos = {
 "de": 7.07,
 "url": "/grampo-53-08-caixa-1000",
 "foto": "",
-"peso": 0.1,
+"peso": 0.072,
 "cm": [
-20,
-15,
-10
+8,
+7,
+3
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "peso do banco; caixa do grampo de alicate 5.000 (Bling)",
 "ean": null
 },
 "UNGR5310": {
@@ -417,13 +417,13 @@ export const produtos = {
 "de": 8.02,
 "url": "/grampo-53-10-caixa-1000",
 "foto": "",
-"peso": 0.1,
+"peso": 0.082,
 "cm": [
-20,
-15,
-10
+8,
+7,
+3
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "peso do banco; caixa do grampo de alicate 5.000 (Bling)",
 "ean": null
 },
 "UNGR5312": {
@@ -436,11 +436,11 @@ export const produtos = {
 "foto": "",
 "peso": 0.1,
 "cm": [
-20,
-15,
-10
+8,
+7,
+3
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "peso do banco; caixa do grampo de alicate 5.000 (Bling)",
 "ean": null
 },
 "UNGR5314": {
@@ -453,11 +453,11 @@ export const produtos = {
 "foto": "",
 "peso": 0.11,
 "cm": [
-20,
-15,
-10
+8,
+7,
+3
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "peso do banco; caixa do grampo de alicate 5.000 (Bling)",
 "ean": null
 },
 "GR8006GGE5K": {
@@ -706,13 +706,13 @@ export const produtos = {
 "de": 134.18,
 "url": "/grampo-pcn-10-airfix-caixa-14976",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-pcn-airfix/grampo-pcn-airfix-01-principal.jpg",
-"peso": 15.725,
+"peso": 1.572,
 "cm": [
-30,
-20,
-15
+13,
+10,
+8
 ],
-"fonte": "CONFERIR: peso do banco; caixa por densidade do grampo 90",
+"fonte": "caixa 13×10×8 (Neco); peso = caixa mãe do banco ÷ 10",
 "ean": 7898922784572
 },
 "UNGRPCN13": {
@@ -723,13 +723,13 @@ export const produtos = {
 "de": 126.16,
 "url": "/grampo-pcn-13-airfix-caixa-12320",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-pcn-airfix/grampo-pcn-airfix-01-principal.jpg",
-"peso": 16.016,
+"peso": 1.602,
 "cm": [
-30,
-20,
-15
+13,
+10,
+8
 ],
-"fonte": "CONFERIR: peso do banco; caixa por densidade do grampo 90",
+"fonte": "caixa 13×10×8 (Neco); peso = caixa mãe do banco ÷ 10",
 "ean": 7898922784589
 },
 "UNGRPCN16": {
@@ -740,13 +740,13 @@ export const produtos = {
 "de": 118.0,
 "url": "/grampo-pcn-16-airfix-caixa-9680",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-pcn-airfix/grampo-pcn-airfix-01-principal.jpg",
-"peso": 15.488,
+"peso": 1.549,
 "cm": [
-30,
-20,
-15
+13,
+10,
+8
 ],
-"fonte": "CONFERIR: peso do banco; caixa por densidade do grampo 90",
+"fonte": "caixa 13×10×8 (Neco); peso = caixa mãe do banco ÷ 10",
 "ean": 7898922784596
 },
 "UNGRPCN19": {
@@ -757,13 +757,13 @@ export const produtos = {
 "de": 112.57,
 "url": "/grampo-pcn-19-airfix-caixa-8580",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-pcn-airfix/grampo-pcn-airfix-01-principal.jpg",
-"peso": 16.302,
+"peso": 1.63,
 "cm": [
-30,
-20,
-15
+13,
+10,
+8
 ],
-"fonte": "CONFERIR: peso do banco; caixa por densidade do grampo 90",
+"fonte": "caixa 13×10×8 (Neco); peso = caixa mãe do banco ÷ 10",
 "ean": 7898922786484
 },
 "UNGRPCN22": {
@@ -774,13 +774,13 @@ export const produtos = {
 "de": 112.24,
 "url": "/grampo-pcn-22-airfix-caixa-7260",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-pcn-airfix/grampo-pcn-airfix-01-principal.jpg",
-"peso": 15.972,
+"peso": 1.597,
 "cm": [
-30,
-20,
-15
+13,
+10,
+8
 ],
-"fonte": "CONFERIR: peso do banco; caixa por densidade do grampo 90",
+"fonte": "caixa 13×10×8 (Neco); peso = caixa mãe do banco ÷ 10",
 "ean": 7898922788594
 },
 "UNGRPCN25": {
@@ -791,13 +791,13 @@ export const produtos = {
 "de": 107.91,
 "url": "/grampo-pcn-25-airfix-caixa-6600",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-pcn-airfix/grampo-pcn-airfix-01-principal.jpg",
-"peso": 16.5,
+"peso": 1.65,
 "cm": [
-30,
-20,
-15
+13,
+10,
+8
 ],
-"fonte": "CONFERIR: peso do banco; caixa por densidade do grampo 90",
+"fonte": "caixa 13×10×8 (Neco); peso = caixa mãe do banco ÷ 10",
 "ean": null
 },
 "GR9015": {
@@ -1359,7 +1359,7 @@ export const produtos = {
 },
 "PNDORBATULT": {
 "sku": "PNDORBATULT",
-"titulo": "Pinador e grampeador à bateria Airfix Ultra F50/90",
+"titulo": "Pinador e grampeador à bateria Ultra F50/90",
 "preco": 1968.07,
 "pix": 1909.03,
 "de": 2236.44,

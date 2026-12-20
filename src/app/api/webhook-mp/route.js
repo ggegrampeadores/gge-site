@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { atualizarPedido, lerPedido } from '../../../lib/pedidos';
+import { enviarEmailPedido } from '../../../lib/email';
 
 // Aviso do Mercado Pago (tema "order"). Confere a assinatura (se MP_WEBHOOK_SECRET estiver configurado)
 // e sempre consulta a order direto na API: o conteúdo do aviso não é usado como verdade.
@@ -51,7 +52,10 @@ export async function POST(req) {
       const pago = o.status === 'processed' && (o.status_detail === 'accredited' || pg.status_detail === 'accredited');
       await atualizarPedido(o.external_reference, { status: pago ? 'pago' : o.status, mp_status: o.status, mp_status_detail: o.status_detail,
         pagamento: { metodo: pg.payment_method?.id, tipo: pg.payment_method?.type, parcelas: pg.payment_method?.installments, valor: o.total_paid_amount } });
-      if (pago && antes && antes.status !== 'pago') await compraNoGA(antes, o);
+      if (pago && antes && antes.status !== 'pago') {
+        const pagamento = { tipo: pg.payment_method?.type, parcelas: pg.payment_method?.installments, valor: o.total_paid_amount };
+        await Promise.all([compraNoGA(antes, o), enviarEmailPedido(antes, pagamento)]);
+      }
     }
   } else console.log('[aviso-mp]', tipo, id);
   return new Response('ok');

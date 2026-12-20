@@ -1,6 +1,7 @@
 // 301 das 98 páginas indexadas do site atual (Search Console, 14/11/2026) para as páginas novas.
 // Só valem quando o domínio ggegrampeadores.com.br apontar para este site. Conferir a lista antes do lançamento.
 const M = {
+  '/pdr-pro630': '/pdr-pro650', // PRO 630 saiu do estoque (Neco, 09/12/2026)
   '/quem-somos-3': '/gge', '/contato': '/gge', '/termos-de-uso': '/termos', '/politica-de-devolucao': '/trocas-e-devolucoes',
   '/politica-de-precos': '/termos', '/formas-de-pagamento': '/pagamento', '/faq': '/gge', '/compare': '/',
   '/newsletter': '/', '/transparencia': '/', '/home-decor': '/', '/home-gge-grampeadores-e-grampos-especiais': '/',
