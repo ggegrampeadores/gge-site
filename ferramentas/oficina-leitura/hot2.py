@@ -58,8 +58,37 @@ def ler(g, grupos):
         if n < len(grupos) and float(c[10]) > 30: out[n] = h.norm(c[11])
     return out
 
+def alfa(g, pos):
+    # códigos com letras escritos no desenho (ex.: Senco AC0353): leitura da página inteira
+    H, W = g.shape
+    esc = 2.0 if W < 2400 else 1.0
+    big = cv2.resize(g, None, fx=esc, fy=esc, interpolation=cv2.INTER_CUBIC)
+    t = h.tempfile.mkdtemp(); p = t + '/a.png'; cv2.imwrite(p, big)
+    r = h.subprocess.run(['tesseract', p, 'stdout', '--psm', '11', '-c', 'tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-', 'tsv'], capture_output=True, text=True)
+    h.shutil.rmtree(t)
+    hot = {}
+    for ln in r.stdout.splitlines()[1:]:
+        c = ln.split('\t')
+        if len(c) < 12 or not c[11].strip(): continue
+        tok = c[11].strip().upper().replace('O', '0') if False else c[11].strip().upper()
+        cand = [tok, tok.replace('O', '0'), tok[:2] + tok[2:].replace('O', '0')]
+        k = next((x for x in cand if x in pos), None)
+        if not k and len(tok) >= 5:
+            perto = [q for q in pos if len(q) == len(tok) and sum(a != b for a, b in zip(q, tok)) == 1]
+            k = perto[0] if len(perto) == 1 else None
+        if not k: continue
+        x, y, w, hh = map(int, c[6:10])
+        hot.setdefault(k, []).append((round((x + w / 2) / esc / W * 100, 2), round((y + hh / 2) / esc / H * 100, 2)))
+    return {k: v[:4] for k, v in hot.items()}
+
 def processar(nome, pdf):
     m = h.ACERVO[nome]
+    todos = {str(r['pos']).strip().upper() for r in m['rows'] if str(r.get('pos') or '').strip()}
+    if todos and sum(not x.isdigit() for x in todos) > len(todos) / 2:
+        im = h.desenho(pdf)
+        if im is None: return None
+        if max(im.size) > 2400: im.thumbnail((2400, 2400))
+        return im, alfa(np.array(im), todos), todos
     pos = {str(int(r['pos'])) for r in m['rows'] if str(r.get('pos') or '').strip().isdigit()}
     im = h.desenho(pdf)
     if im is None: return None
