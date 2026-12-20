@@ -15,7 +15,7 @@ export const produtos = {
 6,
 6
 ],
-"fonte": "estimado",
+"fonte": "estimado pelo aço; caixa do pino F Airfix",
 "ean": "7898922787450"
 },
 "MICROPA15": {
@@ -32,7 +32,7 @@ export const produtos = {
 6,
 6
 ],
-"fonte": "estimado",
+"fonte": "estimado pelo aço; caixa do pino F Airfix",
 "ean": "7898922787467"
 },
 "MICROPA18": {
@@ -49,7 +49,7 @@ export const produtos = {
 6,
 6
 ],
-"fonte": "estimado",
+"fonte": "estimado pelo aço; caixa do pino F Airfix",
 "ean": ""
 },
 "MICROPA25": {
@@ -66,7 +66,7 @@ export const produtos = {
 6,
 6
 ],
-"fonte": "estimado",
+"fonte": "estimado pelo aço; caixa do pino F Airfix",
 "ean": "7898922789089"
 },
 "PNF10CX5": {
@@ -555,11 +555,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-80-airfix-caixa-5000/80-06/grampo-80-06-airfix-caixa-5000-04-tecnica.jpg",
 "peso": 0.45,
 "cm": [
-20,
 15,
-10
+12,
+9
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "peso do banco; caixa do 80 GGE 5.000",
 "ean": null
 },
 "GR8008AFX5K": {
@@ -572,11 +572,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-80-airfix-caixa-5000/80-08/grampo-80-08-airfix-caixa-5000-04-tecnica.jpg",
 "peso": 0.55,
 "cm": [
-20,
 15,
-10
+12,
+9
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "peso do banco; caixa do 80 GGE 5.000",
 "ean": null
 },
 "GR8010AFX5K": {
@@ -587,13 +587,13 @@ export const produtos = {
 "de": 22.8,
 "url": "/grampo-80-10-airfix-caixa-5000",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-80-airfix-caixa-5000/80-10/grampo-80-10-airfix-caixa-5000-04-tecnica.jpg",
-"peso": 0.75,
+"peso": 0.6,
 "cm": [
-20,
 15,
-10
+12,
+9
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "metade do 80/10 Airfix 10.000; caixa do 80 GGE 5.000",
 "ean": null
 },
 "GR8013AFX5K": {
@@ -606,11 +606,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-80-airfix-caixa-5000/80-13/grampo-80-13-airfix-caixa-5000-04-tecnica.jpg",
 "peso": 0.75,
 "cm": [
-20,
 15,
-10
+12,
+9
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "peso do banco; caixa do 80 GGE 5.000",
 "ean": null
 },
 "GR8006AFX10K": {
@@ -674,11 +674,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-80-airfix-caixa-10000/80-13/grampo-80-13-airfix-caixa-10000-01-principal.jpg",
 "peso": 1.4,
 "cm": [
-20,
-15,
-10
+13,
+9,
+8
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "peso do banco; caixa do 80/10 Airfix 10.000",
 "ean": 7898922787238
 },
 "GR8016AFX7K": {
@@ -708,11 +708,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-pcn-airfix/grampo-pcn-airfix-01-principal.jpg",
 "peso": 15.725,
 "cm": [
+30,
 20,
-15,
-10
+15
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "CONFERIR: peso do banco; caixa por densidade do grampo 90",
 "ean": 7898922784572
 },
 "UNGRPCN13": {
@@ -725,11 +725,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-pcn-airfix/grampo-pcn-airfix-01-principal.jpg",
 "peso": 16.016,
 "cm": [
+30,
 20,
-15,
-10
+15
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "CONFERIR: peso do banco; caixa por densidade do grampo 90",
 "ean": 7898922784589
 },
 "UNGRPCN16": {
@@ -742,11 +742,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-pcn-airfix/grampo-pcn-airfix-01-principal.jpg",
 "peso": 15.488,
 "cm": [
+30,
 20,
-15,
-10
+15
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "CONFERIR: peso do banco; caixa por densidade do grampo 90",
 "ean": 7898922784596
 },
 "UNGRPCN19": {
@@ -759,11 +759,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-pcn-airfix/grampo-pcn-airfix-01-principal.jpg",
 "peso": 16.302,
 "cm": [
+30,
 20,
-15,
-10
+15
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "CONFERIR: peso do banco; caixa por densidade do grampo 90",
 "ean": 7898922786484
 },
 "UNGRPCN22": {
@@ -776,11 +776,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-pcn-airfix/grampo-pcn-airfix-01-principal.jpg",
 "peso": 15.972,
 "cm": [
+30,
 20,
-15,
-10
+15
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "CONFERIR: peso do banco; caixa por densidade do grampo 90",
 "ean": 7898922788594
 },
 "UNGRPCN25": {
@@ -793,11 +793,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-pcn-airfix/grampo-pcn-airfix-01-principal.jpg",
 "peso": 16.5,
 "cm": [
+30,
 20,
-15,
-10
+15
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "CONFERIR: peso do banco; caixa por densidade do grampo 90",
 "ean": null
 },
 "GR9015": {
@@ -859,13 +859,13 @@ export const produtos = {
 "de": 283.37,
 "url": "/grampo-90-30-airfix-caixa-7770",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-90-airfix/linha/grampo-90-airfix-linha-01-principal.jpg",
-"peso": 5.22,
+"peso": 3.39,
 "cm": [
-20,
-15,
-10
+19,
+17,
+9
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "fornecedor Tecnofast (kg/milheiro × 7,77); caixa do 90/38",
 "ean": 7898922784787
 },
 "GR9035CX11600": {
@@ -876,13 +876,13 @@ export const produtos = {
 "de": 304.95,
 "url": "/grampo-90-35-airfix-caixa-7140",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-90-airfix/linha/grampo-90-airfix-linha-01-principal.jpg",
-"peso": 6.148,
+"peso": 3.81,
 "cm": [
-20,
-15,
-10
+19,
+17,
+9
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "fornecedor Tecnofast (kg/milheiro × 7,14); caixa do 90/38",
 "ean": 7898922784817
 },
 "GR9038": {
@@ -910,13 +910,13 @@ export const produtos = {
 "de": 242.63,
 "url": "/grampo-90-40-airfix-caixa-5200",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-90-airfix/linha/grampo-90-airfix-linha-01-principal.jpg",
-"peso": 7.855,
+"peso": 3.11,
 "cm": [
-20,
-15,
-10
+19,
+17,
+9
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "fornecedor Tecnofast (kg/milheiro × 5,2); caixa do 90/38",
 "ean": 7898922788648
 },
 "GR1425": {
@@ -927,13 +927,13 @@ export const produtos = {
 "de": 812.89,
 "url": "/grampo-14-25-airfix-caixa-23460",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-14-airfix/14-25/grampo-14-25-airfix-01-principal.jpg",
-"peso": 14.66,
+"peso": 2.8,
 "cm": [
-20,
-15,
-10
+14,
+13,
+8
 ],
-"fonte": "estimado",
+"fonte": "similar: 14/30 Airfix",
 "ean": 7898922788815
 },
 "GR1430": {
@@ -1099,11 +1099,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-alicate/sp3/grampo-sp3-01-principal.jpg",
 "peso": 0.14,
 "cm": [
-20,
-15,
-10
+8,
+7,
+3
 ],
-"fonte": "skus_custo (peso) + medida padrão",
+"fonte": "Bling",
 "ean": null
 },
 "PACK2115065": {
@@ -1114,13 +1114,13 @@ export const produtos = {
 "de": 30.45,
 "url": "/grampo-de-alicate-2115-06-mm-caixa-5000",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-alicate/2115-1-4/grampo-2115-1-4-01-principal.jpg",
-"peso": 1.5,
+"peso": 1.2,
 "cm": [
-20,
 15,
-10
+11,
+8
 ],
-"fonte": "estimado",
+"fonte": "Bling",
 "ean": null
 },
 "PACK2115085": {
@@ -1131,13 +1131,13 @@ export const produtos = {
 "de": 39.6,
 "url": "/grampo-de-alicate-2115-08-mm-caixa-5000",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-alicate/2115-5-16/grampo-2115-5-16-01-principal.jpg",
-"peso": 1.5,
+"peso": 1.4,
 "cm": [
-20,
 15,
-10
+11,
+8
 ],
-"fonte": "estimado",
+"fonte": "similar: 2115 6 mm (Bling), peso pela altura",
 "ean": null
 },
 "GR50195K": {
@@ -1148,13 +1148,13 @@ export const produtos = {
 "de": 87.3,
 "url": "/grampo-de-alicate-5019-10-mm-caixa-5000",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampo-alicate/5019-3-8/grampo-5019-3-8-01-principal.jpg",
-"peso": 1.5,
+"peso": 0.69,
 "cm": [
-20,
-15,
-10
+11,
+8,
+6
 ],
-"fonte": "estimado",
+"fonte": "Bling",
 "ean": null
 },
 "PRER2338R": {
@@ -1165,13 +1165,13 @@ export const produtos = {
 "de": 774.0,
 "url": "/prego-2-3x38-anelado-caixa-14400",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/prego/prego-2-1-e-2-3/2-3x45/prego-2-3x45-rolo-01-principal.jpg",
-"peso": 19.6,
+"peso": 21.6,
 "cm": [
-40,
-30,
-20
+35,
+27,
+22
 ],
-"fonte": "estimado",
+"fonte": "Bling (1,5 kg/milheiro × 14,4)",
 "ean": null
 },
 "PRER2345R": {
@@ -1182,13 +1182,13 @@ export const produtos = {
 "de": 472.23,
 "url": "/prego-2-3x45-anelado-caixa-9000",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/prego/prego-2-1-e-2-3/2-3x45/prego-2-3x45-rolo-01-principal.jpg",
-"peso": 14.5,
+"peso": 13.7,
 "cm": [
-40,
-30,
-20
+35,
+27,
+22
 ],
-"fonte": "estimado",
+"fonte": "escala do 2,5×50 do fornecedor",
 "ean": null
 },
 "PRER2350R": {
@@ -1199,13 +1199,13 @@ export const produtos = {
 "de": 491.67,
 "url": "/prego-2-3x50-anelado-caixa-9000",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/prego/prego-2-1-e-2-3/2-3x45/prego-2-3x45-rolo-01-principal.jpg",
-"peso": 16.1,
+"peso": 15.2,
 "cm": [
-40,
-30,
-20
+35,
+27,
+22
 ],
-"fonte": "estimado",
+"fonte": "escala do 2,5×50 do fornecedor",
 "ean": null
 },
 "PRER2355R": {
@@ -1216,13 +1216,13 @@ export const produtos = {
 "de": 553.41,
 "url": "/prego-2-3x55-anelado-caixa-9000",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/prego/prego-2-1-e-2-3/2-3x45/prego-2-3x45-rolo-01-principal.jpg",
-"peso": 17.8,
+"peso": 16.8,
 "cm": [
-40,
-30,
-20
+35,
+27,
+22
 ],
-"fonte": "estimado",
+"fonte": "escala do 2,5×50 do fornecedor",
 "ean": null
 },
 "PRER2550R": {
@@ -1233,13 +1233,13 @@ export const produtos = {
 "de": 710.53,
 "url": "/prego-2-5x50-anelado-caixa-10800",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/prego/prego-2-5-e-2-7/2-5/prego-2-5-rolo-airfix-01-principal.jpg",
-"peso": 22.9,
+"peso": 21.6,
 "cm": [
-40,
-30,
-20
+35,
+27,
+22
 ],
-"fonte": "estimado",
+"fonte": "fornecedor Tecnofast",
 "ean": 7898922780185
 },
 "PRER2555R": {
@@ -1250,13 +1250,13 @@ export const produtos = {
 "de": 624.87,
 "url": "/prego-2-5x55-anelado-caixa-9000",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/prego/prego-2-5-e-2-7/2-5/prego-2-5-rolo-airfix-01-principal.jpg",
-"peso": 21.0,
+"peso": 19.8,
 "cm": [
-40,
-30,
-20
+35,
+27,
+22
 ],
-"fonte": "estimado",
+"fonte": "escala do 2,5×50 do fornecedor",
 "ean": null
 },
 "PRER2765R": {
@@ -1267,13 +1267,13 @@ export const produtos = {
 "de": 572.7,
 "url": "/prego-2-7x65-anelado-caixa-6000",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/prego/prego-2-5-e-2-7/2-5/prego-2-5-rolo-airfix-01-principal.jpg",
-"peso": 19.3,
+"peso": 17.4,
 "cm": [
-40,
-30,
-20
+35,
+27,
+22
 ],
-"fonte": "estimado",
+"fonte": "fornecedor Tecnofast",
 "ean": 7898922785135
 },
 "PRER2770R": {
@@ -1284,13 +1284,13 @@ export const produtos = {
 "de": 571.44,
 "url": "/prego-2-7x70-anelado-caixa-6000",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/prego/prego-2-5-e-2-7/2-5/prego-2-5-rolo-airfix-01-principal.jpg",
-"peso": 20.8,
+"peso": 18.7,
 "cm": [
-40,
-30,
-20
+35,
+27,
+22
 ],
-"fonte": "estimado",
+"fonte": "escala do 2,7×65 do fornecedor",
 "ean": 7898922786682
 },
 "GDORAFXMP": {
@@ -1336,10 +1336,10 @@ export const produtos = {
 "peso": 1.4,
 "cm": [
 35,
-30,
-12
+33,
+8
 ],
-"fonte": "skus_custo (peso) + medida padrão"
+"fonte": "peso do banco; caixa do PDR PRO 621"
 },
 "GDOR621": {
 "sku": "GDOR621",
@@ -1495,11 +1495,11 @@ export const produtos = {
 "foto": "",
 "peso": 1.2,
 "cm": [
-35,
-30,
-12
+26,
+17,
+6
 ],
-"fonte": "skus_custo (peso) + medida padrão"
+"fonte": "peso do banco; caixa do Airfix 8016 A"
 },
 "GDORPACARPCN25": {
 "sku": "GDORPACARPCN25",
@@ -1511,11 +1511,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampeadores-pcn/pacar-pcn/pacar-pcn-01-principal.jpg",
 "peso": 0.93,
 "cm": [
-35,
-30,
-12
+26,
+17,
+6
 ],
-"fonte": "skus_custo (peso) + medida padrão"
+"fonte": "peso do banco; caixa do Airfix 8016 A"
 },
 "GDOR609": {
 "sku": "GDOR609",
@@ -1527,11 +1527,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampeadores-90/pdr-pro-609/pdr-pro-609-01-principal.jpg",
 "peso": 1.45,
 "cm": [
-35,
-30,
-12
+27,
+17,
+6
 ],
-"fonte": "skus_custo (peso) + medida padrão"
+"fonte": "peso do banco; caixa do PDR PRO 603"
 },
 "GDORPACAR9230CTR": {
 "sku": "GDORPACAR9230CTR",
@@ -1543,11 +1543,11 @@ export const produtos = {
 "foto": "",
 "peso": 1.57,
 "cm": [
-35,
-30,
-12
+40,
+32,
+9
 ],
-"fonte": "skus_custo (peso) + medida padrão"
+"fonte": "peso do banco; caixa do Pacar 14/50"
 },
 "GDORPACAR9240": {
 "sku": "GDORPACAR9240",
@@ -1559,11 +1559,11 @@ export const produtos = {
 "foto": "",
 "peso": 1.57,
 "cm": [
-35,
-30,
-12
+40,
+32,
+9
 ],
-"fonte": "skus_custo (peso) + medida padrão"
+"fonte": "peso do banco; caixa do Pacar 14/50"
 },
 "GDOR614": {
 "sku": "GDOR614",
@@ -1655,11 +1655,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/grampeadores-box/pdr-pro-618/pdr-pro-618-01-principal.jpg",
 "peso": 2.7,
 "cm": [
-35,
-30,
-12
+37,
+32,
+14
 ],
-"fonte": "skus_custo (peso) + medida padrão"
+"fonte": "peso do banco; caixa do PDR PRO 614"
 },
 "GDBTTP3": {
 "sku": "GDBTTP3",
@@ -1687,11 +1687,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/grampo/alicates/bostitch-02245/bostitch-02245-b8-01-principal.jpg",
 "peso": 0.5,
 "cm": [
-35,
-30,
-12
+18,
+6,
+4
 ],
-"fonte": "skus_custo (peso) + medida padrão"
+"fonte": "Bling"
 },
 "GDBTTP6": {
 "sku": "GDBTTP6",
@@ -1751,11 +1751,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/prego/pregadores/airfix-a50/pregador-airfix-a50-01-principal.jpg",
 "peso": 2.9,
 "cm": [
-35,
+33,
 30,
-12
+14
 ],
-"fonte": "skus_custo (peso) + medida padrão"
+"fonte": "Bling"
 },
 "PRDORAFXA70": {
 "sku": "PRDORAFXA70",
@@ -1767,11 +1767,11 @@ export const produtos = {
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/prego/pregadores/airfix-a70/pregador-airfix-a70-01-principal.jpg",
 "peso": 3.6,
 "cm": [
-35,
-30,
-12
+37,
+37,
+14
 ],
-"fonte": "skus_custo (peso) + medida padrão"
+"fonte": "peso do banco; caixa do A80 (Bling)"
 },
 "PRDORAFXA90": {
 "sku": "PRDORAFXA90",
@@ -1781,13 +1781,13 @@ export const produtos = {
 "de": 3705.86,
 "url": "/airfix-a90",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/prego/pregadores/airfix-a90/pregador-airfix-a90-01-principal.jpg",
-"peso": 4.13,
+"peso": 4.1,
 "cm": [
-35,
-30,
-12
+43,
+39,
+14
 ],
-"fonte": "skus_custo (peso) + medida padrão"
+"fonte": "Bling"
 },
 "PRDORAFXBA80": {
 "sku": "PRDORAFXBA80",
@@ -1797,13 +1797,13 @@ export const produtos = {
 "de": 4553.27,
 "url": "/airfix-a80-black",
 "foto": "https://opceujqpqyvxsatzdarg.supabase.co/storage/v1/object/public/fotos-produtos/tratadas/prego/pregadores/airfix-a80-black/pregador-airfix-a80-black-01-principal.jpg",
-"peso": 4.84,
+"peso": 3.8,
 "cm": [
-35,
-30,
-12
+37,
+37,
+14
 ],
-"fonte": "estimado"
+"fonte": "Bling"
 },
 "PDRLUBRIFIL": {
 "sku": "PDRLUBRIFIL",

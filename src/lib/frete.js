@@ -25,5 +25,5 @@ export async function cotarFrete(cep, itens) {
     .map((q) => ({ id: String(q.id), nome: `${q.company?.name || ''} ${q.name}`.trim(), preco: Number(q.custom_price || q.price), prazo: q.custom_delivery_time || q.delivery_time }))
     .sort((a, b) => a.preco - b.preco);
   if (!cotacoes.length) return { erro: 'Nenhuma transportadora atende esse CEP com esses produtos. Fale com o vendedor.' };
-  return { cotacoes: aplicarRegras(cotacoes, cep, subtotalDe(itens)) };
+  return { cotacoes: await aplicarRegras(cotacoes, cep, subtotalDe(itens)) };
 }

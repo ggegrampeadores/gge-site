@@ -44,7 +44,7 @@
             if (d.erro) { aviso(d.erro); return; }
             aviso('<ul class="fretes">' + d.cotacoes.slice(0, 4).map(function (q) {
               return '<li>' + q.nome + ' · ' + q.prazo + ' dias úteis · <b>' + (q.preco ? brl(q.preco) : 'grátis') + '</b>' + (q.nota ? ' (' + q.nota + ')' : '') + '</li>';
-            }).join('') + '</ul><small>Para 1 unidade. Frete grátis a partir de R$ 500 nas cidades do Rio e de São Paulo.</small>', true);
+            }).join('') + '</ul><small>Para 1 unidade. Compras a partir de R$ 1.000 com entrega na Grande Rio ou na Grande São Paulo: frete por conta da GGE.</small>', true);
           })
           .catch(function () { aviso('Não foi possível calcular agora. Tente de novo.'); });
       });
