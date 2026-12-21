@@ -220,4 +220,5 @@ body.amb-at{--bg:#e6f2e8;--line:#cfe0d3}
 .flut:hover,.flut:focus-visible{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.28)}
 .flut:hover span,.flut:focus-visible span{max-width:300px;opacity:1;margin-right:12px}
 .flut.volta{background:var(--y)}
-@media (max-width:860px){.flut{right:12px;bottom:12px}.titulo-at{font-size:28px!important}.amb-at nav{display:flex;font-size:11px}.amb-at nav a{padding:6px 4px}.amb-at .wa{display:none}.amb-at .carlink{margin-left:auto}.amb-at .top{gap:6px;padding:10px 8px}.amb-at .logo img{height:28px!important;width:auto}}
+@media (max-width:860px){.flut{right:12px;bottom:12px}.titulo-at{font-size:28px!important}.amb-at nav{display:flex;font-size:11px}.amb-at nav a{padding:6px 4px}.amb-at .top{gap:6px;padding:10px 8px}.amb-at .logo img{height:28px!important;width:auto}}
+.amb-at .wa{background:#86d693}
