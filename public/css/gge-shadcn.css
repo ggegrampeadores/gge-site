@@ -208,3 +208,8 @@ footer .ic path,footer .ic circle,footer .ic rect,footer .ic polyline,footer .ic
 .catpdf a{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid var(--input);border-radius:var(--r-sm);font-size:14px;font-weight:500;text-decoration:none;background:#fff;box-shadow:var(--sh-sm)}
 .catpdf a::before{content:"";width:8px;height:20px;border-radius:2px;background:var(--y)}
 .catpdf a:hover{background:var(--muted)}
+
+/* menu com "Assistência técnica": mantém tudo em uma linha */
+nav a{white-space:nowrap}
+@media (min-width:861px) and (max-width:1399px){.top{gap:14px;padding-left:16px;padding-right:16px}nav{gap:0;font-size:13px}nav a{padding:8px 7px}.wa{font-size:0;padding:0 12px}}
+@media (min-width:861px) and (max-width:979px){.top{gap:8px}.logo img{height:30px!important}nav{font-size:12px}nav a{padding:8px 4px}}
