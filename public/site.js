@@ -65,3 +65,19 @@
   });
   conta();
 })();
+
+// Botão flutuante: leva do site ao ambiente de Assistência Técnica e traz de volta.
+(function () {
+  if (document.querySelector('.flut')) return;
+  var at = document.body.classList.contains('amb-at');
+  var a = document.createElement('a');
+  a.className = at ? 'flut volta' : 'flut';
+  a.href = at ? '/' : '/at';
+  a.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+    // chave de fenda
+    '<path d="M3 3l3.5 1 1 2.5 6 6-1 1-6-6L4 6.500z"/><path d="M14 13l6.300 6.300a1.800 1.800 0 0 1-2.500 2.500L11.500 15.500"/>' +
+    // chave inglesa
+    '<path d="M20.800 6.200a4.500 4.500 0 0 1-6 5.300l-8.600 9.600a2.100 2.100 0 0 1-3-3l9.600-8.600a4.500 4.500 0 0 1 5.300-6l-2.800 2.800.5 2.700 2.700.5z"/></svg>' +
+    '<span>' + (at ? 'VOLTAR PARA O SITE' : 'IR PARA ASSISTÊNCIA TÉCNICA') + '</span>';
+  document.body.appendChild(a);
+})();

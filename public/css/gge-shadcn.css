@@ -209,7 +209,14 @@ footer .ic path,footer .ic circle,footer .ic rect,footer .ic polyline,footer .ic
 .catpdf a::before{content:"";width:8px;height:20px;border-radius:2px;background:var(--y)}
 .catpdf a:hover{background:var(--muted)}
 
-/* menu com "Assistência técnica": mantém tudo em uma linha */
-nav a{white-space:nowrap}
-@media (min-width:861px) and (max-width:1399px){.top{gap:14px;padding-left:16px;padding-right:16px}nav{gap:0;font-size:13px}nav a{padding:8px 7px}.wa{font-size:0;padding:0 12px}}
-@media (min-width:861px) and (max-width:979px){.top{gap:8px}.logo img{height:30px!important}nav{font-size:12px}nav a{padding:8px 4px}}
+/* Ambiente AT: mesma aparência do site, com fundo verde suave */
+body.amb-at{--bg:#e6f2e8;--line:#cfe0d3}
+.amb-at .titulo-at{font-family:'Days One',Inter,sans-serif;font-size:36px;line-height:1.2;text-align:center;margin:8px 0 28px;font-weight:400}
+
+/* botão flutuante entre o site e o AT */
+.flut{position:fixed;right:20px;bottom:20px;z-index:40;display:flex;align-items:center;gap:10px;padding:13px 20px;border-radius:999px;background:#86d693;color:#000;font:700 13px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.2);transition:transform .2s,box-shadow .2s,filter .2s}
+.flut svg{width:26px;height:26px;flex:none;transition:transform .3s}
+.flut:hover,.flut:focus-visible{transform:translateY(-4px) scale(1.05);box-shadow:0 12px 28px rgba(0,0,0,.28);filter:brightness(1.05)}
+.flut:hover svg,.flut:focus-visible svg{transform:rotate(-20deg)}
+.flut.volta{background:var(--y)}
+@media (max-width:860px){.flut{right:12px;bottom:12px;padding:11px 16px;font-size:12px}.titulo-at{font-size:28px!important}}
