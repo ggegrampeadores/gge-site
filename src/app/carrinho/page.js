@@ -73,7 +73,7 @@ export default function Carrinho() {
   ].join('\n'));
 
   if (!itens.length) return (<><div className="tipo">Carrinho</div><h1 className="titulo">Seu carrinho está vazio</h1>
-    <div className="faixa" style={{ marginTop: 20 }}><a className="btn comprar" href="/pino">Ver pinos</a><a className="btn" href="/grampo">Ver grampos</a><a className="btn" href="/prego">Ver pregos</a></div></>);
+    <div className="faixa iguais" style={{ marginTop: 20 }}><a className="btn comprar" href="/pino">Ver pinos</a><a className="btn" href="/grampo">Ver grampos</a><a className="btn" href="/prego">Ver pregos</a></div></>);
 
   return (
     <div className="texto" style={{ maxWidth: 900 }}>
