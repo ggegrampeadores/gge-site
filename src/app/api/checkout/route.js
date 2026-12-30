@@ -7,6 +7,13 @@ import { validarCliente, conferirCidade } from '../../../lib/cliente';
 // Preço e frete são recalculados aqui no servidor: o navegador não decide valor.
 // forma = 'pix' (preço Pix, só Pix) ou 'cartao' (preço normal, cartão em até 3x).
 const dinheiro = (v) => (Math.round(v * 100) / 100).toFixed(2);
+
+// O carrinho pergunta se o pagamento está ligado. Sem a chave, o pedido vai para o WhatsApp do vendedor.
+export const dynamic = 'force-dynamic';
+export function GET() {
+  return Response.json({ ativo: Boolean(process.env.MP_ACCESS_TOKEN) }, { headers: { 'Cache-Control': 'no-store' } });
+}
+
 export async function POST(req) {
   const token = process.env.MP_ACCESS_TOKEN;
   if (!token) return Response.json({ erro: 'Mercado Pago ainda não conectado.' }, { status: 503 });

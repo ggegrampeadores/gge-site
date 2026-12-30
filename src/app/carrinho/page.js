@@ -17,8 +17,10 @@ export default function Carrinho() {
   const [frete, setFrete] = useState('');
   const [msg, setMsg] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  const [pagOnline, setPagOnline] = useState(null); // null enquanto consulta
 
   useEffect(() => {
+    fetch('/api/checkout').then((r) => r.json()).then((d) => setPagOnline(d.ativo === true)).catch(() => setPagOnline(false));
     setItens(lerCarrinho().filter((i) => produtos[i.sku]));
     try { setCep(localStorage.getItem('gge-cep') || ''); } catch {}
     try {
@@ -62,6 +64,14 @@ export default function Carrinho() {
     if (d.url) location.href = d.url; else setMsg(d.erro || 'Erro ao abrir o pagamento.');
   }
 
+  // Pedido pelo WhatsApp: só produtos, frete e total. Dados pessoais ficam para a conversa.
+  const pedidoZap = () => 'https://wa.me/5511966103175?text=' + encodeURIComponent([
+    'Olá! Quero fechar este pedido do site:',
+    ...itens.map((i) => `- ${i.qtd} x ${produtos[i.sku].titulo} (${i.sku})`),
+    `Produtos: ${brl(sub(true))} no Pix ou ${brl(sub(false))} no cartão`,
+    ...(esc ? [`Frete: ${esc.nome}, ${fr ? brl(fr) : 'por conta da GGE'}`] : []),
+  ].join('\n'));
+
   if (!itens.length) return (<><div className="tipo">Carrinho</div><h1 className="titulo">Seu carrinho está vazio</h1>
     <div className="faixa" style={{ marginTop: 20 }}><a className="btn comprar" href="/pino">Ver pinos</a><a className="btn" href="/grampo">Ver grampos</a><a className="btn" href="/prego">Ver pregos</a></div></>);
 
@@ -86,7 +96,7 @@ export default function Carrinho() {
       {cot && <ul className="fretes">{cot.map((q) => (
         <li key={q.id}><label><input type="radio" name="frete" checked={frete === q.id} onChange={() => setFrete(q.id)} /> {q.nome} · {q.prazo} dias úteis · <b>{q.preco ? brl(q.preco) : 'grátis'}</b>{q.nota ? ` (${q.nota})` : ''}</label></li>))}</ul>}
 
-      {esc && <>
+      {pagOnline && esc && <>
         <h2>Entrega e nota fiscal</h2>
         <div className="comprador">
           <label className="g4">Nome completo ou razão social<input type="text" autoComplete="name" maxLength={120} value={cli.nome} onChange={campo('nome')} /></label>
@@ -103,13 +113,17 @@ export default function Carrinho() {
         </div>
       </>}
 
-      <h2>Pagamento</h2>
+      <h2>{pagOnline === false ? 'Fechar o pedido' : 'Pagamento'}</h2>
       <p>Produtos: <b>{brl(sub(true))}</b> no Pix ou <b>{brl(sub(false))}</b> no cartão{esc ? <> · Frete: <b>{fr ? brl(fr) : 'grátis'}</b></> : null}</p>
-      <div className="faixa">
+      {pagOnline === false && <>
+        <div className="faixa"><a className="btn comprar" href={pedidoZap()} target="_blank" rel="noopener">Fechar o pedido no WhatsApp</a></div>
+        <p style={{ fontSize: 14 }}>O vendedor confirma o frete e combina o pagamento com você.</p>
+      </>}
+      {pagOnline && <><div className="faixa">
         <button className="btn comprar" disabled={ocupado || !esc} onClick={() => pagar('pix')}>Pagar com Pix · {brl(sub(true) + fr)}</button>
         <button className="btn" disabled={ocupado || !esc} onClick={() => pagar('cartao')}>Cartão em até 3× sem juros · {brl(sub(false) + fr)}</button>
       </div>
-      <p style={{ fontSize: 14 }}>O pagamento é feito no ambiente do Mercado Pago. Empresas: boleto em até 4× com o <a href="https://wa.me/5511966103175">vendedor</a>.</p>
+      <p style={{ fontSize: 14 }}>O pagamento é feito no ambiente do Mercado Pago. Empresas: boleto em até 4× com o <a href="https://wa.me/5511966103175">vendedor</a>.</p></>}
       <div className="msg" role="alert" style={{ color: "#b91c1c", fontWeight: 600, fontSize: 15 }}>{msg}</div>
     </div>
   );
