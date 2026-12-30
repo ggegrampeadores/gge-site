@@ -1,8 +1,8 @@
 // Registro dos pedidos do site na tabela site_pedidos (Supabase do Controle Total).
-// Sem SUPABASE_URL / SUPABASE_SERVICE_KEY configurados, só registra no log da Vercel.
+// Sem SUPABASE_URL / SUPABASE_SERVICE_KEY o pedido não é gravado e o checkout não abre o pagamento.
 const URL_ = process.env.SUPABASE_URL, KEY = process.env.SUPABASE_SERVICE_KEY;
 async function rest(metodo, caminho, corpo) {
-  if (!URL_ || !KEY) { console.log('[pedido]', metodo, caminho, JSON.stringify(corpo || {})); return null; }
+  if (!URL_ || !KEY) { console.error('[pedido] sem SUPABASE_URL ou SUPABASE_SERVICE_KEY', metodo, corpo?.ref || ''); return null; }
   const r = await fetch(`${URL_}/rest/v1/${caminho}`, {
     method: metodo,
     headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },

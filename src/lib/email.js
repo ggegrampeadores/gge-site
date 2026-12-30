@@ -1,3 +1,4 @@
+import { docFormatado, foneFormatado } from './cliente';
 // E-mail de confirmação do pedido, enviado quando o Mercado Pago confirma o pagamento.
 // Remetente: comercial@ggegrampeadores.com.br (decisão do Neco, 09/12/2026). Cópia para a GGE.
 // Envio pelo Resend (resend.com): precisa de RESEND_API_KEY na Vercel e do domínio
@@ -16,6 +17,9 @@ export function montarEmailPedido(pedido, pagamento = {}) {
     + `<td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right">${brl(Number(i.unit_price) * i.quantity)}</td></tr>`).join('');
   const forma = pagamento.tipo === 'bank_transfer' || pedido.forma === 'pix' ? 'Pix'
     : `Cartão${pagamento.parcelas > 1 ? ` em ${pagamento.parcelas}x` : ''}`;
+  const c = pedido.cliente;
+  const entrega = c ? `<p style="font-size:14px"><b>Entrega e nota fiscal</b><br>${esc(c.nome)} · ${c.documento.length === 14 ? 'CNPJ' : 'CPF'} ${esc(docFormatado(c.documento))}${c.ie ? ` · IE ${esc(c.ie)}` : ''}<br>`
+    + `${esc(c.rua)}, ${esc(c.numero)}${c.complemento ? ` · ${esc(c.complemento)}` : ''} · ${esc(c.bairro)}<br>${esc(c.cidade)} · ${esc(c.uf)} · CEP ${esc(c.cep.replace(/(\d{5})(\d{3})/, '$1-$2'))}<br>Telefone ${esc(foneFormatado(c.telefone))}</p>` : '';
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;color:#222;max-width:600px">
 <div style="background:#f3f3f3;padding:16px 20px;border-bottom:3px solid #FFE600"><b style="font-size:18px">GGE Grampeadores</b></div>
 <div style="padding:20px">
@@ -27,6 +31,7 @@ ${linhas}
 <tr><td style="padding:6px 8px" colspan="2">Frete ${esc(frete.nome || '')}${frete.prazo ? ` · ${esc(frete.prazo)} dias úteis` : ''}</td><td style="padding:6px 8px;text-align:right">${frete.preco ? brl(frete.preco) : 'por conta da GGE'}</td></tr>
 <tr><td style="padding:6px 8px" colspan="2"><b>Total pago</b> · ${esc(forma)}</td><td style="padding:6px 8px;text-align:right"><b>${brl(pagamento.valor || pedido.total)}</b></td></tr>
 </table>
+${entrega}
 <p>Dúvidas sobre o pedido: responda este e-mail ou chame no WhatsApp (11) 96610-3175.<br>Telefone (21) 3977-5277 · seg a qui 8h–12h e 13h–17h · sex 8h–12h e 13h–16h.</p>
 <p style="font-size:12px;color:#777">GGE Grampeadores e Grampos Especiais Ltda · CNPJ 72.373.046/0001-67 · Rua da Regeneração, 331 · Bonsucesso · Rio de Janeiro · RJ</p>
 </div></div>`;
