@@ -238,3 +238,7 @@ body.amb-at{--bg:#e6f2e8;--line:#cfe0d3}
 /* botões do mesmo tamanho, alinhados à esquerda */
 .faixa.iguais .btn{flex:0 0 160px;height:44px;font-size:15px;font-weight:600}
 .btn:disabled{opacity:.5;cursor:not-allowed}
+.quant{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px;font-size:14px}
+.quant .qtd .btn{height:44px;min-width:44px;font-size:18px}
+.quant input{width:64px!important;text-align:center;font-size:16px;font-weight:600}
+.quant .tot{font-size:15px}
