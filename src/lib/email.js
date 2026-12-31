@@ -42,7 +42,7 @@ export async function enviarEmailPedido(pedido, pagamento) {
   if (!pedido?.email) return;
   const { assunto, html } = montarEmailPedido(pedido, pagamento);
   const chave = process.env.RESEND_API_KEY;
-  if (!chave) { console.log('[email] sem RESEND_API_KEY; não enviado', pedido.ref, pedido.email); return; }
+  if (!chave) { console.log('[email] sem RESEND_API_KEY; não enviado', pedido.ref); return; }
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json', 'Idempotency-Key': `pedido-${pedido.ref}` },
