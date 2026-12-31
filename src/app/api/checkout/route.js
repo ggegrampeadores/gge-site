@@ -2,6 +2,7 @@ import { produtos } from '../../../lib/produtos';
 import { cotarFrete } from '../../../lib/frete';
 import { gravarPedido } from '../../../lib/pedidos';
 import { acharCupom } from '../../../lib/cupom';
+import { diasDoPedido } from '../../../lib/encomenda';
 import { comDesconto } from '../../../lib/desconto';
 import { validarCliente, conferirCidade } from '../../../lib/cliente';
 
@@ -74,7 +75,7 @@ export async function POST(req) {
     return Response.json({ erro: 'Não foi possível abrir o pagamento. Tente de novo ou fale com o vendedor.', detalhe: process.env.SITE_NO_AR === '1' ? undefined : d }, { status: 502 });
   }
   const gravado = await gravarPedido({ ref, mp_order_id: d.id, status: 'aguardando', forma, email, cep: String(cep).replace(/\D/g, ''),
-    itens: items, frete: { id: frete.id, nome: frete.nome, preco: frete.preco, prazo: frete.prazo }, total: Number(dinheiro(total)), ga_client_id: gaId || null, cliente, cupom: cupom ? `${cupom.codigo} (${cupom.pct}%)` : null });
+    itens: items, frete: { id: frete.id, nome: frete.nome, preco: frete.preco, prazo: frete.prazo, envio_dias: diasDoPedido(validos.map((i) => i.sku)) }, total: Number(dinheiro(total)), ga_client_id: gaId || null, cliente, cupom: cupom ? `${cupom.codigo} (${cupom.pct}%)` : null });
   // Sem o pedido gravado a GGE não saberia quem comprou: não abre o pagamento.
   if (!gravado) return Response.json({ erro: 'Não foi possível registrar o pedido. Tente de novo ou fale com o vendedor.' }, { status: 503 });
   return Response.json({ url: d.checkout_url, pedido: ref });

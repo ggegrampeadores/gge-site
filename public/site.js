@@ -12,6 +12,11 @@
   document.querySelectorAll('.thumbs img').forEach(function (im) {
     im.addEventListener('click', function () { var p = im.closest('.prod'); var g = p && p.querySelector(':scope > div > .foto img'); if (g) g.src = im.src; });
   });
+  // sob encomenda: mostra a data limite de envio, contada de hoje
+  document.querySelectorAll('.encomenda[data-dias]').forEach(function (e) {
+    var d = new Date(Date.now() + Number(e.dataset.dias) * 864e5), sp = e.querySelector('span');
+    if (sp) sp.textContent = ' (' + d.toLocaleDateString('pt-BR') + ')';
+  });
   // botões que rolam até uma seção
   document.querySelectorAll('[data-ir]').forEach(function (b) {
     b.addEventListener('click', function () { var e = document.getElementById(b.dataset.ir); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); });

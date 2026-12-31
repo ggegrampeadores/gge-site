@@ -1,9 +1,12 @@
 import { produtos } from '../../../lib/produtos';
+import { diasEnvio, dataEnvio } from '../../../lib/encomenda';
 import { idWordPress } from '../../../lib/merchant-ids';
 
 // Feed do Google Merchant (RSS 2.0). Endereço: /feed/merchant.xml.
 // ID = gla_<ID do WordPress> quando o produto já existe no Merchant; senão, o SKU.
+// Refeito a cada 12 horas: a data de envio dos produtos sob encomenda conta do dia da leitura.
 export const dynamic = 'force-static';
+export const revalidate = 43200;
 const SITE = process.env.SITE_URL || 'https://www.ggegrampeadores.com.br';
 const MARCAS = ['Airfix', 'Pacar', 'PDR', 'Bostitch', 'Denzel', 'MTX', 'Ultra', 'GGE'];
 const x = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
@@ -20,7 +23,7 @@ export function GET() {
 <g:id>${x(id)}</g:id><g:title>${x(p.titulo)}</g:title><g:link>${x(SITE + p.url)}</g:link>
 ${p.foto ? `<g:image_link>${x(p.foto)}</g:image_link>` : ''}
 <g:price>${p.de > p.preco ? p.de.toFixed(2) : p.preco.toFixed(2)} BRL</g:price>${p.de > p.preco ? `<g:sale_price>${p.preco.toFixed(2)} BRL</g:sale_price>` : ''}
-<g:availability>in_stock</g:availability><g:condition>new</g:condition><g:brand>${x(marca(p.titulo))}</g:brand>
+${diasEnvio(p.sku) ? `<g:availability>backorder</g:availability><g:availability_date>${dataEnvio(diasEnvio(p.sku)).toISOString().slice(0, 16)}Z</g:availability_date>` : '<g:availability>in_stock</g:availability>'}<g:condition>new</g:condition><g:brand>${x(marca(p.titulo))}</g:brand>
 <g:mpn>${x(p.sku)}</g:mpn>${gtin ? `<g:gtin>${gtin}</g:gtin>` : ''}
 <g:shipping_weight>${p.peso} kg</g:shipping_weight>
 </item>`;

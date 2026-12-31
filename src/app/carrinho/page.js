@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { produtos, brl } from '../../lib/produtos';
 import { mascaraDoc, mascaraFone, validarCliente } from '../../lib/cliente';
 import { comDesconto } from '../../lib/desconto';
+import { diasEnvio, diasDoPedido, dataEnvio, dataBR } from '../../lib/encomenda';
 import { lerCarrinho, gravarCarrinho } from '../../lib/carrinho';
 
 const gaClientId = () => { const m = document.cookie.match(/_ga=GA\d\.\d\.(\d+\.\d+)/); return m ? m[1] : null; };
@@ -43,6 +44,7 @@ export default function Carrinho() {
   const sub = (pix) => itens.reduce((s, i) => s + comDesconto(pix ? produtos[i.sku].pix : produtos[i.sku].preco, cupom?.pct) * i.qtd, 0);
   const esc = cot?.find((q) => q.id === frete);
   const fr = esc ? esc.preco : 0;
+  const diasPed = diasDoPedido(itens.map((i) => i.sku));
 
   function mudar(sku, qtd) {
     const c = itens.map((i) => (i.sku === sku ? { ...i, qtd: Math.max(0, qtd) } : i)).filter((i) => i.qtd > 0);
@@ -102,6 +104,7 @@ export default function Carrinho() {
     `Produtos: ${brl(sub(true))} no Pix ou ${brl(sub(false))} no cartão`,
     ...(cupom ? [`Cupom: ${cupom.codigo} (${cupom.pct}%)`] : []),
     ...(esc ? [`Frete: ${esc.nome}, ${fr ? brl(fr) : 'por conta da GGE'}`] : []),
+    ...(diasPed ? [`Tem produto sob encomenda: envio em até ${diasPed} dias`] : []),
   ].join('\n'));
 
   if (!itens.length) return (<><div className="tipo">Carrinho</div><h1 className="titulo">Seu carrinho está vazio</h1>
@@ -114,13 +117,15 @@ export default function Carrinho() {
         {itens.map((i) => { const p = produtos[i.sku]; return (
           <tr key={i.sku}>
             <td style={{ width: 70 }}>{p.foto ? <img src={p.foto} alt="" style={{ width: 60, height: 60, objectFit: 'contain' }} /> : null}</td>
-            <td><a href={p.url}>{p.titulo}</a><br /><small>{brl(p.pix)} no Pix · {brl(p.preco)} no cartão</small></td>
+            <td><a href={p.url}>{p.titulo}</a><br /><small>{brl(p.pix)} no Pix · {brl(p.preco)} no cartão</small>{diasEnvio(i.sku) ? <><br /><small><b>Sob encomenda:</b> enviamos em até {diasEnvio(i.sku)} dias</small></> : null}</td>
             <td style={{ whiteSpace: 'nowrap' }}><span className="faixa qtd">
               <button className="btn" onClick={() => mudar(i.sku, i.qtd - 1)} aria-label="Menos">−</button>
               <b style={{ display: 'inline-block', minWidth: 32, textAlign: 'center' }}>{i.qtd}</b>
               <button className="btn" onClick={() => mudar(i.sku, i.qtd + 1)} aria-label="Mais">+</button></span></td>
           </tr>); })}
       </tbody></table>
+
+      {diasPed > 0 && <div className="encomenda"><b>Pedido com produto sob encomenda.</b> Tudo sai junto, em até {diasPed} dias ({dataBR(dataEnvio(diasPed))}). Depois conta o prazo da transportadora.</div>}
 
       <h2>Frete</h2>
       <div className="faixa"><input ref={campoCep} placeholder="Seu CEP" aria-label="CEP" inputMode="numeric" maxLength={9} value={cep} onChange={(e) => { setCep(e.target.value); setCot(null); setFrete(''); }} />
