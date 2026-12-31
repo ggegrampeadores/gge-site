@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { produtos, brl } from '../../lib/produtos';
 import { mascaraDoc, mascaraFone, validarCliente } from '../../lib/cliente';
+import { comDesconto } from '../../lib/desconto';
 import { lerCarrinho, gravarCarrinho } from '../../lib/carrinho';
 
 const gaClientId = () => { const m = document.cookie.match(/_ga=GA\d\.\d\.(\d+\.\d+)/); return m ? m[1] : null; };
@@ -19,7 +20,13 @@ export default function Carrinho() {
   const [ocupado, setOcupado] = useState(false);
   const [pagOnline, setPagOnline] = useState(null); // null enquanto consulta
 
+  const [temCupom, setTemCupom] = useState(false);
+  const [codigo, setCodigo] = useState('');
+  const [cupom, setCupom] = useState(null);
+  const [msgCupom, setMsgCupom] = useState('');
+
   useEffect(() => {
+    fetch('/api/cupom').then((r) => r.json()).then((d) => setTemCupom(d.ativo === true)).catch(() => {});
     fetch('/api/checkout').then((r) => r.json()).then((d) => setPagOnline(d.ativo === true)).catch(() => setPagOnline(false));
     setItens(lerCarrinho().filter((i) => produtos[i.sku]));
     try { setCep(localStorage.getItem('gge-cep') || ''); } catch {}
@@ -30,7 +37,7 @@ export default function Carrinho() {
     if (new URLSearchParams(location.search).get('status') === 'recusado') setMsg('O pagamento não foi aprovado. Tente outra forma de pagamento.');
   }, []);
 
-  const sub = (pix) => itens.reduce((s, i) => s + (pix ? produtos[i.sku].pix : produtos[i.sku].preco) * i.qtd, 0);
+  const sub = (pix) => itens.reduce((s, i) => s + comDesconto(pix ? produtos[i.sku].pix : produtos[i.sku].preco, cupom?.pct) * i.qtd, 0);
   const esc = cot?.find((q) => q.id === frete);
   const fr = esc ? esc.preco : 0;
 
@@ -44,6 +51,12 @@ export default function Carrinho() {
     const r = await fetch('/api/frete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cep, itens }) });
     const d = await r.json(); setOcupado(false);
     if (d.erro) setMsg(d.erro); else { setCot(d.cotacoes); setFrete(d.cotacoes[0]?.id || ''); buscarEndereco(); }
+  }
+  async function aplicarCupom() {
+    setMsgCupom('');
+    const r = await fetch('/api/cupom', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo }) });
+    const d = await r.json().catch(() => ({ erro: 'Não foi possível conferir o cupom.' }));
+    if (d.erro) { setCupom(null); setMsgCupom(d.erro); } else { setCupom(d); setCodigo(d.codigo); }
   }
   async function buscarEndereco() {
     const j = await fetch(`https://viacep.com.br/ws/${cep.replace(/\D/g, '')}/json/`).then((r) => r.json()).catch(() => null);
@@ -59,7 +72,7 @@ export default function Carrinho() {
     try { sessionStorage.setItem('gge-comprador', JSON.stringify({ email, cli })); } catch {}
     setOcupado(true);
     if (window.gtag) window.gtag('event', 'begin_checkout', { currency: 'BRL', value: sub(forma === 'pix') + fr, items: itens.map((i) => ({ item_id: i.sku, item_name: produtos[i.sku].titulo, quantity: i.qtd })) });
-    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ itens, cep, freteId: frete, email, forma, gaId: gaClientId(), cliente: cli }) });
+    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ itens, cep, freteId: frete, email, forma, gaId: gaClientId(), cliente: cli, cupom: cupom?.codigo }) });
     const d = await r.json(); setOcupado(false);
     if (d.url) location.href = d.url; else setMsg(d.erro || 'Erro ao abrir o pagamento.');
   }
@@ -69,6 +82,7 @@ export default function Carrinho() {
     'Olá! Quero fechar este pedido do site:',
     ...itens.map((i) => `- ${i.qtd} x ${produtos[i.sku].titulo} (${i.sku})`),
     `Produtos: ${brl(sub(true))} no Pix ou ${brl(sub(false))} no cartão`,
+    ...(cupom ? [`Cupom: ${cupom.codigo} (${cupom.pct}%)`] : []),
     ...(esc ? [`Frete: ${esc.nome}, ${fr ? brl(fr) : 'por conta da GGE'}`] : []),
   ].join('\n'));
 
@@ -114,6 +128,10 @@ export default function Carrinho() {
       </>}
 
       <h2>{pagOnline === false ? 'Fechar o pedido' : 'Pagamento'}</h2>
+      {temCupom && <div className="faixa" style={{ marginBottom: 10 }}>
+        <input placeholder="Cupom de desconto" aria-label="Cupom de desconto" maxLength={30} value={codigo} onChange={(e) => { setCodigo(e.target.value.toUpperCase()); setCupom(null); setMsgCupom(''); }} />
+        {cupom ? <button className="btn" onClick={() => { setCupom(null); setCodigo(''); }}>Tirar cupom</button> : <button className="btn" onClick={aplicarCupom} disabled={!codigo.trim()}>Aplicar cupom</button>}
+        <span role="status" style={{ fontSize: 14, fontWeight: 600, color: cupom ? '#166534' : '#b91c1c' }}>{cupom ? `${cupom.pct}% de desconto nos produtos` : msgCupom}</span></div>}
       <p>Produtos: <b>{brl(sub(true))}</b> no Pix ou <b>{brl(sub(false))}</b> no cartão{esc ? <> · Frete: <b>{fr ? brl(fr) : 'grátis'}</b></> : null}</p>
       {pagOnline === false && <>
         <div className="faixa"><a className="btn comprar" href={pedidoZap()} target="_blank" rel="noopener">Fechar o pedido no WhatsApp</a></div>
