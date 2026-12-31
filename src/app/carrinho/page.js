@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { produtos, brl } from '../../lib/produtos';
 import { mascaraDoc, mascaraFone, validarCliente } from '../../lib/cliente';
 import { comDesconto } from '../../lib/desconto';
@@ -19,6 +19,9 @@ export default function Carrinho() {
   const [msg, setMsg] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [pagOnline, setPagOnline] = useState(null); // null enquanto consulta
+  const [cotando, setCotando] = useState(false);
+  const vez = useRef(0); // descarta resposta de frete antiga se o CEP ou a quantidade mudou
+  const campoCep = useRef(null);
 
   const [temCupom, setTemCupom] = useState(false);
   const [codigo, setCodigo] = useState('');
@@ -46,12 +49,23 @@ export default function Carrinho() {
     setItens(c); gravarCarrinho(c); setCot(null); setFrete('');
   }
   async function cotar() {
-    setMsg(''); setCot(null); setFrete(''); setOcupado(true);
+    const n = ++vez.current;
+    setMsg(''); setCot(null); setFrete(''); setCotando(true);
     try { localStorage.setItem('gge-cep', cep); } catch {}
-    const r = await fetch('/api/frete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cep, itens }) });
-    const d = await r.json(); setOcupado(false);
-    if (d.erro) setMsg(d.erro); else { setCot(d.cotacoes); setFrete(d.cotacoes[0]?.id || ''); buscarEndereco(); }
+    const d = await fetch('/api/frete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cep, itens }) })
+      .then((r) => r.json()).catch(() => ({ erro: 'Não foi possível calcular o frete. Tente de novo.' }));
+    if (n !== vez.current) return;
+    setCotando(false);
+    if (d.erro || !d.cotacoes?.length) { setMsg(d.erro || 'Nenhuma entrega encontrada para este CEP. Fale com o vendedor.'); return; }
+    setCot(d.cotacoes); setFrete(d.cotacoes[0].id); buscarEndereco();
   }
+  // Com o CEP completo o frete sai sozinho, inclusive com o CEP guardado de outra visita.
+  useEffect(() => {
+    vez.current++; setCotando(false);
+    if (!itens.length || cep.replace(/\D/g, '').length !== 8) return;
+    const t = setTimeout(cotar, 400);
+    return () => clearTimeout(t);
+  }, [cep, itens]);
   async function aplicarCupom() {
     setMsgCupom('');
     const r = await fetch('/api/cupom', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo }) });
@@ -66,14 +80,16 @@ export default function Carrinho() {
   }
   async function pagar(forma) {
     setMsg('');
+    if (!esc) { setMsg(cotando ? 'Aguarde, o frete está sendo calculado.' : 'Informe o CEP e calcule o frete antes de pagar.'); campoCep.current?.focus(); return; }
     if (!/^\S+@\S+\.\S+$/.test(email)) { setMsg('Informe um e-mail válido.'); return; }
     const { erro } = validarCliente({ ...cli, cep });
     if (erro) { setMsg(erro); return; }
     try { sessionStorage.setItem('gge-comprador', JSON.stringify({ email, cli })); } catch {}
     setOcupado(true);
     if (window.gtag) window.gtag('event', 'begin_checkout', { currency: 'BRL', value: sub(forma === 'pix') + fr, items: itens.map((i) => ({ item_id: i.sku, item_name: produtos[i.sku].titulo, quantity: i.qtd })) });
-    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ itens, cep, freteId: frete, email, forma, gaId: gaClientId(), cliente: cli, cupom: cupom?.codigo }) });
-    const d = await r.json(); setOcupado(false);
+    const d = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ itens, cep, freteId: frete, email, forma, gaId: gaClientId(), cliente: cli, cupom: cupom?.codigo }) })
+      .then((r) => r.json()).catch(() => ({}));
+    setOcupado(false);
     if (d.url) location.href = d.url; else setMsg(d.erro || 'Erro ao abrir o pagamento.');
   }
 
@@ -105,8 +121,8 @@ export default function Carrinho() {
       </tbody></table>
 
       <h2>Frete</h2>
-      <div className="faixa"><input placeholder="Seu CEP" inputMode="numeric" maxLength={9} value={cep} onChange={(e) => { setCep(e.target.value); setCot(null); setFrete(''); }} />
-        <button className="btn" onClick={cotar} disabled={ocupado}>Calcular frete</button></div>
+      <div className="faixa"><input ref={campoCep} placeholder="Seu CEP" aria-label="CEP" inputMode="numeric" maxLength={9} value={cep} onChange={(e) => { setCep(e.target.value); setCot(null); setFrete(''); }} />
+        <button className="btn" onClick={cotar} disabled={cotando}>{cotando ? 'Calculando...' : 'Calcular frete'}</button></div>
       {cot && <ul className="fretes">{cot.map((q) => (
         <li key={q.id}><label><input type="radio" name="frete" checked={frete === q.id} onChange={() => setFrete(q.id)} /> {q.nome} · {q.prazo} dias úteis · <b>{q.preco ? brl(q.preco) : 'grátis'}</b>{q.nota ? ` (${q.nota})` : ''}</label></li>))}</ul>}
 
@@ -138,8 +154,8 @@ export default function Carrinho() {
         <p style={{ fontSize: 14 }}>O vendedor confirma o frete e combina o pagamento com você.</p>
       </>}
       {pagOnline && <><div className="faixa">
-        <button className="btn comprar" disabled={ocupado || !esc} onClick={() => pagar('pix')}>Pagar com Pix · {brl(sub(true) + fr)}</button>
-        <button className="btn" disabled={ocupado || !esc} onClick={() => pagar('cartao')}>Cartão em até 3× sem juros · {brl(sub(false) + fr)}</button>
+        <button className="btn comprar" disabled={ocupado} onClick={() => pagar('pix')}>Pagar com Pix · {brl(sub(true) + fr)}</button>
+        <button className="btn" disabled={ocupado} onClick={() => pagar('cartao')}>Cartão em até 3× sem juros · {brl(sub(false) + fr)}</button>
       </div>
       <p style={{ fontSize: 14 }}>O pagamento é feito no ambiente do Mercado Pago. Empresas: boleto em até 4× com o <a href="https://wa.me/5511966103175">vendedor</a>.</p></>}
       <div className="msg" role="alert" style={{ color: "#b91c1c", fontWeight: 600, fontSize: 15 }}>{msg}</div>
