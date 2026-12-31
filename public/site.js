@@ -30,7 +30,10 @@
       });
     });
     document.querySelectorAll('.faixa .car').forEach(function (b) { b.addEventListener('click', function () { location.href = '/carrinho'; }); });
+    var guardarFrete = function (id) { try { if (id) localStorage.setItem('gge-frete', id); } catch (e) {} };
+    document.addEventListener('change', function (e) { if (e.target.name === 'frete') guardarFrete(e.target.value); });
     var inp = document.querySelector('.faixa input');
+    if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && inp.nextElementSibling) inp.nextElementSibling.click(); });
     try { if (inp && localStorage.getItem('gge-cep')) inp.value = localStorage.getItem('gge-cep'); } catch (e) {}
     document.querySelectorAll('.faixa button.btn:not(.comprar):not(.car)').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -42,9 +45,13 @@
           .then(function (r) { return r.json(); })
           .then(function (d) {
             if (d.erro) { aviso(d.erro); return; }
-            aviso('<ul class="fretes">' + d.cotacoes.slice(0, 4).map(function (q) {
-              return '<li>' + q.nome + ' · ' + q.prazo + ' dias úteis · <b>' + (q.preco ? brl(q.preco) : 'grátis') + '</b>' + (q.nota ? ' (' + q.nota + ')' : '') + '</li>';
-            }).join('') + '</ul><small>Para 1 unidade. Compras a partir de R$ 1.000 com entrega na Grande Rio ou na Grande São Paulo: frete por conta da GGE.</small>', true);
+            var ops = d.cotacoes.slice(0, 4), quer = null;
+            try { quer = localStorage.getItem('gge-frete'); } catch (e) {}
+            if (!ops.some(function (q) { return q.id === quer; })) quer = ops[0] && ops[0].id;
+            guardarFrete(quer);
+            aviso('<ul class="fretes">' + ops.map(function (q) {
+              return '<li><label><input type="radio" name="frete" value="' + q.id + '"' + (q.id === quer ? ' checked' : '') + '> ' + q.nome + ' · ' + q.prazo + ' dias úteis · <b>' + (q.preco ? brl(q.preco) : 'grátis') + '</b>' + (q.nota ? ' (' + q.nota + ')' : '') + '</label></li>';
+            }).join('') + '</ul><small>A entrega marcada vai junto para o carrinho. Valores para 1 unidade. Compras a partir de R$ 1.000 com entrega na Grande Rio ou na Grande São Paulo: frete por conta da GGE.</small>', true);
           })
           .catch(function () { aviso('Não foi possível calcular agora. Tente de novo.'); });
       });

@@ -83,7 +83,10 @@ section > h2{margin-bottom:18px}
 input::placeholder{color:#a1a1aa}
 .msg{font-size:13px;color:var(--muted-fg);margin-top:8px;min-height:18px}
 .qtd{display:inline-flex;gap:6px;align-items:center}.qtd .btn{min-width:40px}
-.fretes{list-style:none;margin:8px 0 0;font-size:14px}.fretes li{padding:6px 0;border-bottom:1px solid var(--line)}
+.fretes{list-style:none;margin:8px 0 0;font-size:14px}.texto .fretes,.fretes{padding:0;margin:8px 0 0}.fretes li{padding:0;margin:0 0 6px}
+.fretes label{display:block;position:relative;padding:10px 12px 10px 42px;line-height:1.45;color:var(--fg);border:1px solid var(--input);border-radius:var(--r-sm);cursor:pointer}
+.fretes label:hover{background:var(--muted)}.fretes label:has(input:checked){border-color:#000;box-shadow:inset 0 0 0 1px #000}
+.fretes input{position:absolute;left:12px;top:11px;width:18px;height:18px;margin:0;accent-color:#000}
 
 /* ---------- blocos ---------- */
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:40px}

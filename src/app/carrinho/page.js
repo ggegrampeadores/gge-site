@@ -57,7 +57,9 @@ export default function Carrinho() {
     if (n !== vez.current) return;
     setCotando(false);
     if (d.erro || !d.cotacoes?.length) { setMsg(d.erro || 'Nenhuma entrega encontrada para este CEP. Fale com o vendedor.'); return; }
-    setCot(d.cotacoes); setFrete(d.cotacoes[0].id); buscarEndereco();
+    setCot(d.cotacoes); buscarEndereco();
+    let quer = null; try { quer = localStorage.getItem('gge-frete'); } catch {}
+    setFrete(d.cotacoes.some((q) => q.id === quer) ? quer : d.cotacoes[0].id);
   }
   // Com o CEP completo o frete sai sozinho, inclusive com o CEP guardado de outra visita.
   useEffect(() => {
@@ -124,7 +126,7 @@ export default function Carrinho() {
       <div className="faixa"><input ref={campoCep} placeholder="Seu CEP" aria-label="CEP" inputMode="numeric" maxLength={9} value={cep} onChange={(e) => { setCep(e.target.value); setCot(null); setFrete(''); }} />
         <button className="btn" onClick={cotar} disabled={cotando}>{cotando ? 'Calculando...' : 'Calcular frete'}</button></div>
       {cot && <ul className="fretes">{cot.map((q) => (
-        <li key={q.id}><label><input type="radio" name="frete" checked={frete === q.id} onChange={() => setFrete(q.id)} /> {q.nome} · {q.prazo} dias úteis · <b>{q.preco ? brl(q.preco) : 'grátis'}</b>{q.nota ? ` (${q.nota})` : ''}</label></li>))}</ul>}
+        <li key={q.id}><label><input type="radio" name="frete" checked={frete === q.id} onChange={() => { setFrete(q.id); try { localStorage.setItem('gge-frete', q.id); } catch {} }} /> {q.nome} · {q.prazo} dias úteis · <b>{q.preco ? brl(q.preco) : 'grátis'}</b>{q.nota ? ` (${q.nota})` : ''}</label></li>))}</ul>}
 
       {pagOnline && esc && <>
         <h2>Entrega e nota fiscal</h2>
