@@ -2,6 +2,8 @@
 // Só valem quando o domínio ggegrampeadores.com.br apontar para este site. Conferir a lista antes do lançamento.
 const M = {
   '/pdr-pro630': '/pdr-pro650', // PRO 630 saiu do estoque (Neco, 09/12/2026)
+  '/compare-produtos': '/', '/checkout': '/carrinho', '/categorias/blog': '/blog', '/favoritos': '/', '/localizacao': '/gge', '/locations.kml': '/gge', '/minha-conta': '/', '/politica-de-privacidade': '/privacidade',
+  '/produto/grampo-35-15': '/grampo-box-35-15-caixa-20000', '/produto/pinos-do-pinador-gpe916-vonder': '/pinos-f-gge-caixa-com-3-000',
   '/quem-somos-3': '/gge', '/contato': '/gge', '/termos-de-uso': '/termos', '/politica-de-devolucao': '/trocas-e-devolucoes',
   '/politica-de-precos': '/termos', '/formas-de-pagamento': '/pagamento', '/faq': '/gge', '/compare': '/',
   '/newsletter': '/', '/transparencia': '/', '/home-decor': '/', '/home-gge-grampeadores-e-grampos-especiais': '/',
