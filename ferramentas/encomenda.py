@@ -17,6 +17,6 @@ for f in sorted(glob.glob(os.path.join(RAIZ, 'public/p/*.html'))):
         usados.add(m[1])
         s = s.replace(TEM, ENC).replace('https://schema.org/InStock', 'https://schema.org/BackOrder')
         i = s.index('<div class="quant">')
-        s = s[:i] + f'<div class="encomenda" data-dias="{dias}"><b>Sob encomenda.</b> Enviamos em até {dias} dias<span></span>. Depois conta o prazo da transportadora.</div>\n   ' + s[i:]
+        s = s[:i] + f'<div class="encomenda" data-dias="{dias}"><b>Sob encomenda.</b> Enviamos em até {dias} dias depois do pagamento confirmado<span></span>. A isso se soma o prazo da transportadora.</div>\n   ' + s[i:]
     if s != velho: open(f, 'w', encoding='utf-8').write(s); mudou += 1
 print('páginas mudadas:', mudou, '· sem página:', sorted(set(L) - usados))

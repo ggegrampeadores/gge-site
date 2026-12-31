@@ -104,7 +104,7 @@ export default function Carrinho() {
     `Produtos: ${brl(sub(true))} no Pix ou ${brl(sub(false))} no cartão`,
     ...(cupom ? [`Cupom: ${cupom.codigo} (${cupom.pct}%)`] : []),
     ...(esc ? [`Frete: ${esc.nome}, ${fr ? brl(fr) : 'por conta da GGE'}`] : []),
-    ...(diasPed ? [`Tem produto sob encomenda: envio em até ${diasPed} dias`] : []),
+    ...(diasPed ? [`Tem produto sob encomenda: envio em até ${diasPed} dias depois do pagamento`] : []),
   ].join('\n'));
 
   if (!itens.length) return (<><div className="tipo">Carrinho</div><h1 className="titulo">Seu carrinho está vazio</h1>
@@ -117,7 +117,7 @@ export default function Carrinho() {
         {itens.map((i) => { const p = produtos[i.sku]; return (
           <tr key={i.sku}>
             <td style={{ width: 70 }}>{p.foto ? <img src={p.foto} alt="" style={{ width: 60, height: 60, objectFit: 'contain' }} /> : null}</td>
-            <td><a href={p.url}>{p.titulo}</a><br /><small>{brl(p.pix)} no Pix · {brl(p.preco)} no cartão</small>{diasEnvio(i.sku) ? <><br /><small><b>Sob encomenda:</b> enviamos em até {diasEnvio(i.sku)} dias</small></> : null}</td>
+            <td><a href={p.url}>{p.titulo}</a><br /><small>{brl(p.pix)} no Pix · {brl(p.preco)} no cartão</small>{diasEnvio(i.sku) ? <><br /><small><b>Sob encomenda:</b> enviamos em até {diasEnvio(i.sku)} dias depois do pagamento</small></> : null}</td>
             <td style={{ whiteSpace: 'nowrap' }}><span className="faixa qtd">
               <button className="btn" onClick={() => mudar(i.sku, i.qtd - 1)} aria-label="Menos">−</button>
               <b style={{ display: 'inline-block', minWidth: 32, textAlign: 'center' }}>{i.qtd}</b>
@@ -125,7 +125,7 @@ export default function Carrinho() {
           </tr>); })}
       </tbody></table>
 
-      {diasPed > 0 && <div className="encomenda"><b>Pedido com produto sob encomenda.</b> Tudo sai junto, em até {diasPed} dias ({dataBR(dataEnvio(diasPed))}). Depois conta o prazo da transportadora.</div>}
+      {diasPed > 0 && <div className="encomenda"><b>Pedido com produto sob encomenda.</b> Tudo sai junto, em até {diasPed} dias depois do pagamento confirmado (pagando hoje, até {dataBR(dataEnvio(diasPed))}). A isso se soma o prazo da transportadora.</div>}
 
       <h2>Frete</h2>
       <div className="faixa"><input ref={campoCep} placeholder="Seu CEP" aria-label="CEP" inputMode="numeric" maxLength={9} value={cep} onChange={(e) => { setCep(e.target.value); setCot(null); setFrete(''); }} />

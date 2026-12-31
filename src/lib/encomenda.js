@@ -1,4 +1,4 @@
-// Produtos em falta: vendidos sob encomenda, com o prazo de envio à vista (Neco, 31/12/2026).
+// Produtos em falta: vendidos sob encomenda, com o prazo de envio à vista, contado do pagamento confirmado (Neco, 31/12/2026).
 // 10 dias em geral; 30 dias nos grampeadores Bostitch. A lista fica em encomenda.json (sku: dias).
 // Depois de mudar a lista, rodar: python3 ferramentas/encomenda.py
 import lista from './encomenda.json';

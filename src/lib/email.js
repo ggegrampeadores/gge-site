@@ -25,7 +25,7 @@ export function montarEmailPedido(pedido, pagamento = {}) {
 <div style="background:#f3f3f3;padding:16px 20px;border-bottom:3px solid #FFE600"><b style="font-size:18px">GGE Grampeadores</b></div>
 <div style="padding:20px">
 <p>Recebemos o pagamento do seu pedido <b>${esc(pedido.ref)}</b>.</p>
-<p>${frete.envio_dias ? `Seu pedido tem produto sob encomenda. Enviamos em até ${esc(frete.envio_dias)} dias (${dataBR(dataEnvio(frete.envio_dias, new Date(pedido.criado_em || Date.now())))}). Depois conta o prazo da transportadora.` : 'Agora separamos e despachamos o seu pedido.'}</p>
+<p>${frete.envio_dias ? `Seu pedido tem produto sob encomenda. Enviamos até ${dataBR(dataEnvio(frete.envio_dias))}: ${esc(frete.envio_dias)} dias contados de hoje, data da confirmação do pagamento. A isso se soma o prazo da transportadora.` : 'Agora separamos e despachamos o seu pedido.'}</p>
 <table style="width:100%;border-collapse:collapse;font-size:14px;margin:16px 0">
 <tr style="background:#f3f3f3"><th style="padding:6px 8px;text-align:left">Produto</th><th style="padding:6px 8px">Qtd.</th><th style="padding:6px 8px;text-align:right">Valor</th></tr>
 ${linhas}

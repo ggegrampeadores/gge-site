@@ -12,10 +12,10 @@
   document.querySelectorAll('.thumbs img').forEach(function (im) {
     im.addEventListener('click', function () { var p = im.closest('.prod'); var g = p && p.querySelector(':scope > div > .foto img'); if (g) g.src = im.src; });
   });
-  // sob encomenda: mostra a data limite de envio, contada de hoje
+  // sob encomenda: o prazo conta do pagamento confirmado; a data é para quem paga hoje
   document.querySelectorAll('.encomenda[data-dias]').forEach(function (e) {
     var d = new Date(Date.now() + Number(e.dataset.dias) * 864e5), sp = e.querySelector('span');
-    if (sp) sp.textContent = ' (' + d.toLocaleDateString('pt-BR') + ')';
+    if (sp) sp.textContent = ' (pagando hoje, até ' + d.toLocaleDateString('pt-BR') + ')';
   });
   // botões que rolam até uma seção
   document.querySelectorAll('[data-ir]').forEach(function (b) {
