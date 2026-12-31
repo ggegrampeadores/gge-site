@@ -8,7 +8,7 @@ import { validarCliente, conferirCidade } from '../../../lib/cliente';
 
 // Cria a order do Checkout Pro (Mercado Pago, Orders API) e devolve o endereço de pagamento.
 // Preço e frete são recalculados aqui no servidor: o navegador não decide valor.
-// forma = 'pix' (preço Pix, só Pix) ou 'cartao' (preço normal, cartão em até 3x).
+// forma = 'pix' (preço Pix, só Pix) ou 'cartao' (preço normal, cartão em até 12x; juros das parcelas por conta do cliente, decisão do Neco em 31/12/2026).
 const dinheiro = (v) => (Math.round(v * 100) / 100).toFixed(2);
 
 // O carrinho pergunta se o pagamento está ligado. Sem a chave, o pedido vai para o WhatsApp do vendedor.
@@ -60,7 +60,7 @@ export async function POST(req) {
       },
       payment_method: pix
         ? { not_allowed_types: ['credit_card', 'debit_card', 'ticket'] }
-        : { max_installments: 3, not_allowed_types: ['bank_transfer', 'ticket'] },
+        : { max_installments: 12, not_allowed_types: ['bank_transfer', 'ticket'] },
     },
     items,
   };

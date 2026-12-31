@@ -1,5 +1,5 @@
 """Preço da caixa em destaque (decisão do Neco, 31/12/2026) e escolha de quantidade na página do produto.
-Os valores saem de src/lib/produtos.js (os mesmos do carrinho); nada é calculado aqui além da divisão em 3 parcelas.
+Os valores saem de src/lib/produtos.js (os mesmos do carrinho).
 Pode rodar de novo sem duplicar nada. Uso: python3 ferramentas/preco_caixa.py"""
 import glob, json, os, re, shutil, subprocess, tempfile
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,7 +24,7 @@ for f in sorted(glob.glob(os.path.join(RAIZ, 'public/p/*.html'))):
         nome = coisa.split()[1]
         novo = (f'<div class="precos"><span class="de">de {brl(p["de"])}</span><span class="normal">por {brl(p["preco"])}</span>'
                 f'<span class="pix">{brl(p["pix"])}<small><span class="etq">no Pix</span></small></span>'
-                f'<span class="cartao">ou 3× de {brl(round(p["preco"] / 3 + 1e-9, 2))} no cartão, sem juros</span>'
+                f'<span class="cartao">{brl(p["preco"])} no cartão em 1×, ou em até 12× com juros</span>'
                 f'<span class="unid">preço da caixa com {qtd}</span></div>'
                 f'<div class="unid milheiro" style="margin:-8px 0 16px">{mil} no Pix o milheiro ({coisa})</div>')
         s = s.replace(b[0], novo)
