@@ -19,7 +19,12 @@
   function marcar(pos) {
     document.querySelectorAll('.of-hot,.of-lin').forEach(function (x) { x.classList.toggle('sel', x.dataset.p === pos); });
     var lin = document.querySelector('.of-lin[data-p="' + CSS.escape(pos) + '"]');
-    if (lin) lin.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    // rola só a lista; a página (e o desenho) fica onde está
+    var cx = lin && lin.parentElement; while (cx && cx !== document.body && cx.scrollHeight <= cx.clientHeight + 2) cx = cx.parentElement;
+    if (lin && cx && cx !== document.body && /auto|scroll/.test(getComputedStyle(cx).overflowY)) {
+      var a = lin.getBoundingClientRect(), b = cx.getBoundingClientRect();
+      if (a.top < b.top || a.bottom > b.bottom) cx.scrollBy({ top: a.top - b.top - b.height / 3, behavior: 'smooth' });
+    }
   }
 
   function lista() {
