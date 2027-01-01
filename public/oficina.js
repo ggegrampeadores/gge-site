@@ -34,16 +34,44 @@
     }).join('');
   }
 
+  var PT = [];   // [posição, x%, y%]
   function pontos() {
     var box = document.getElementById('ofimg'); if (!box) return;
-    Object.keys(D.hot || {}).forEach(function (pos) {
-      D.hot[pos].forEach(function (pt) {
+    Object.keys(D.hot || {}).forEach(function (pos) { D.hot[pos].forEach(function (pt) { PT.push([pos, pt[0], pt[1]]); }); });
+    function montar() {
+      var r = box.getBoundingClientRect(); if (!r.height) return;
+      box.querySelectorAll('.of-hot').forEach(function (b) { b.remove(); });
+      PT.forEach(function (a) {
+        // números muito juntos ganham um círculo menor, para um não cobrir o outro
+        var d = Math.max(22, r.width * .032);
+        PT.forEach(function (c) {
+          if (c === a) return;
+          var k = Math.hypot((c[1] - a[1]) * r.width / 100, (c[2] - a[2]) * r.height / 100);
+          if (k > 2 && k < d) d = k;
+        });
         var b = document.createElement('button');
-        b.className = 'of-hot'; b.dataset.p = pos; b.title = 'Posição ' + pos;
-        b.style.left = pt[0] + '%'; b.style.top = pt[1] + '%';
+        b.className = 'of-hot'; b.dataset.p = a[0]; b.title = 'Posição ' + a[0];
+        b.style.left = a[1] + '%'; b.style.top = a[2] + '%'; b.style.width = Math.max(10, d) + 'px';
         box.appendChild(b);
       });
+    }
+    var img = box.querySelector('img'), t;
+    if (img && !img.complete) img.addEventListener('load', montar);
+    montar();
+    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(montar, 150); });
+  }
+  // vale o número mais perto do toque, mesmo que o dedo caia ao lado
+  function clicar(e, box) {
+    var r = box.getBoundingClientRect(), m = 1e9, perto = [];
+    PT.forEach(function (a) {
+      var k = Math.hypot(a[1] * r.width / 100 - (e.clientX - r.left), a[2] * r.height / 100 - (e.clientY - r.top));
+      if (k < m - .5) { m = k; perto = [a[0]]; } else if (k < m + .5) perto.push(a[0]);
     });
+    if (m > 20) return;
+    var ls = D.linhas.filter(function (x) { return perto.indexOf(x.p) >= 0; });
+    if (ls.length === 1 || perto.length === 1) { if (ls[0]) adicionar(ls[0]); return; }
+    marcar(perto[0]);   // mesmo número para duas peças (ex.: 120a e 120b): mostra as duas e a pessoa escolhe
+    document.querySelectorAll('.of-lin').forEach(function (x) { if (perto.indexOf(x.dataset.p) >= 0) x.classList.add('sel'); });
   }
 
   function pedido() {
@@ -64,8 +92,13 @@
   }
 
   document.addEventListener('click', function (e) {
-    var h = e.target.closest('.of-hot');
-    if (h && D) { var l = D.linhas.find(function (x) { return x.p === h.dataset.p; }); if (l) adicionar(l); return; }
+    var h = e.target.closest('#ofimg');
+    if (h && D) {
+      var b = e.target.closest('.of-hot');
+      if (b && !e.detail) { var l = D.linhas.find(function (x) { return x.p === b.dataset.p; }); if (l) adicionar(l); }   // teclado
+      else clicar(e, h);
+      return;
+    }
     var lin = e.target.closest('.of-lin');
     if (lin && D) { adicionar(D.linhas[+lin.dataset.i]); return; }
     var q = e.target.closest('.of-qt .btn');
