@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 88" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 76 162 16" stroke="#999" stroke-width="1.2" stroke-dasharray="5 4"/>
+<g transform="translate(20 70.600) rotate(-21)"><path d="M-4-7h8v14h-8z" fill="#FFE600"/><path d="M4-4h14v8H4M8-4v8M12-4v8M16-4v8" fill="#fff"/></g>
+<g transform="translate(50 59) rotate(-21)"><ellipse rx="5" ry="14" fill="#fff"/><ellipse rx="2.500" ry="9"/></g>
+<g transform="translate(66 53) rotate(-21)"><path d="M0-13h12a5 13 0 0 1 0 26H0" fill="#FFE600"/><ellipse rx="5" ry="13" fill="#fff"/><path d="M6-13a5 13 0 0 1 0 26"/></g>
+<g transform="translate(94 42) rotate(-21)"><path d="M0-18h32a6 18 0 0 1 0 36H0" fill="#fff"/><ellipse rx="6" ry="18" fill="#fff"/><ellipse rx="3.500" ry="12" fill="#eee"/><path d="M14-18a6 18 0 0 1 0 36M20-18a6 18 0 0 1 0 36"/></g>
+<g transform="translate(145 22.500) rotate(-21)"><ellipse rx="4.500" ry="13" fill="#fff"/><path d="M0-13h6a4.500 13 0 0 1 0 26H0" fill="#fff"/><ellipse rx="4.500" ry="13" fill="#FFE600"/><circle r="2"/></g>
+<g stroke-width="1.200"><path d="M50 44 44 24M104 60l10 14M26 62 20 46"/></g>
+<g stroke="none" fill="#111" font-family="Arial,sans-serif" font-size="10" font-weight="700"><text x="16" y="43">1</text><text x="40" y="21">2</text><text x="115" y="84">3</text></g>
+</svg>

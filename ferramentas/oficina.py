@@ -64,9 +64,9 @@ def main(acervo_p, hot_p, img_dir):
  <div class="of-desenho">{f'<div class="of-img" id="ofimg"><img src="{dados["img"]}" alt="Vista explodida {esc(m["marca"])} {esc(m["modelo"])}"></div>' if tem_img else '<p class="of-sem">Desenho em preparação. Escolha as peças pela lista.</p>'}
   {''.join(f'<p class="of-nota">{esc(n)}</p>' for n in dados['notas'])}</div>
  <div class="of-lista"><input id="ofbusca" class="of-busca" type="search" placeholder="Buscar peça, posição ou código">
-  <div class="of-tab" id="oflinhas"></div></div>
+  <div class="of-tab" id="oflinhas"></div>
+  <aside class="of-pedido" id="ofpedido"></aside></div>
 </div>
-<aside class="of-pedido" id="ofpedido"></aside>
 <script id="ofdados" type="application/json">{json.dumps(dados, ensure_ascii=False).replace("</", "<\\/")}</script>
 <script src="/oficina.js" defer></script></main>'''
         open(os.path.join(P, f'oficina--{slug}.html'), 'w', encoding='utf-8').write(

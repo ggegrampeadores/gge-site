@@ -71,6 +71,7 @@
     var q = e.target.closest('.of-qt .btn');
     if (q) { var p = ler(), i = +q.dataset.i; p[i].qtd += q.dataset.a === '+' ? 1 : -1; if (p[i].qtd < 1) p.splice(i, 1); gravar(p); pedido(); return; }
     if (e.target.id === 'oflimpa') { gravar([]); pedido(); }
+    if (e.target.matches('.of-pedido.cheio > b')) e.target.parentNode.classList.toggle('aberto');
   });
   document.addEventListener('input', function (e) { if (e.target.id === 'ofbusca') lista(); });
   if (D) { lista(); pontos(); }

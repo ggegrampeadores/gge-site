@@ -268,3 +268,11 @@ section[id]{scroll-margin-top:84px}html{scroll-behavior:smooth}
   section[id]{scroll-margin-top:124px}
 }
 @media (max-width:860px){body:not(.amb-at) .sub2{top:102px}}
+/* botão que leva à vista explodida da máquina */
+.btn-vista{display:flex;align-items:center;gap:16px;margin:16px 0 0;padding:10px 16px 10px 12px;border:1px solid var(--input);border-radius:var(--r-sm,8px);background:#fff;color:#000;text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.btn-vista:hover{border-color:#000;box-shadow:inset 0 -3px 0 #FFE600}
+.btn-vista img{width:126px;height:66px;flex:none}
+.btn-vista b{display:block;font-size:16px;line-height:1.3}
+.btn-vista small{display:block;margin-top:3px;font-size:14px;line-height:1.35;color:#555}
+.btn-vista i{margin-left:auto;font-style:normal;font-size:20px}
+@media (max-width:480px){.btn-vista{gap:12px}.btn-vista img{width:92px;height:48px}.btn-vista b{font-size:15px}.btn-vista small{font-size:13px}}

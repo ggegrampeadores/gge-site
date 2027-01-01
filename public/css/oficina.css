@@ -36,3 +36,25 @@
 .of-item a{color:inherit}
 .of-qt{display:flex;align-items:center;gap:6px}
 .of-qt .btn{height:28px;min-width:28px;padding:0}
+
+/* pedido dentro da coluna das peças: o desenho fica com a altura toda */
+@media (min-width:901px){
+  .of-lista{position:sticky;top:76px;display:flex;flex-direction:column;max-height:calc(100vh - 92px)}
+  .of-lista .of-tab{flex:0 1 auto;min-height:150px;max-height:none}
+  .of-lista .of-busca{flex:none}
+  .of-lista .of-pedido{position:sticky;bottom:8px;flex:none;margin:12px 0 0;box-shadow:0 -6px 14px rgba(255,255,255,.9)}
+  .of-lista .of-itens{max-height:min(30vh,210px)}
+  main>.of-pedido{margin-left:auto;max-width:520px}
+}
+/* celular: pedido recolhido no rodapé; toque no título para ver as peças */
+@media (max-width:900px){
+  .of-pedido.cheio{position:fixed;left:8px;right:8px;bottom:8px;margin:0;z-index:20}
+  .of-pedido.cheio>b{display:block;cursor:pointer}
+  .of-pedido.cheio>b::after{content:"ver peças";float:right;font-weight:400;font-size:13px;text-decoration:underline}
+  .of-pedido.cheio.aberto>b::after{content:"fechar"}
+  .of-pedido.cheio:not(.aberto) .of-itens{display:none}
+  .of-pedido.cheio .faixa{margin-top:10px}
+  .of-pag{padding-bottom:140px}
+}
+.of-pedido .faixa{flex-wrap:nowrap}
+.of-pedido .faixa .comprar{flex:1}
