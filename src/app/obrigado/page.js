@@ -3,14 +3,15 @@ import { useEffect, useState } from 'react';
 import { gravarCarrinho } from '../../lib/carrinho';
 
 // Conversão de compra do Google Ads: só com o pagamento confirmado, uma vez por pedido.
-// O rótulo vem da ação de conversão criada no Google Ads (NEXT_PUBLIC_ADS_CONVERSAO = "AW-991545029/<rótulo>").
-const CONVERSAO = process.env.NEXT_PUBLIC_ADS_CONVERSAO || '';
+// Mesma ação de compra que o site antigo usava na conta 810-173-6957.
+const CONVERSAO = 'AW-991545029/_sEICNTvqaEaEMWN59gD';
 async function conversaoQuandoPago(ref) {
   if (!CONVERSAO || !ref) return;
   try { if (localStorage.getItem('gge-conv-' + ref)) return; } catch {}
   for (let i = 0; i < 6; i++) {
     const r = await fetch('/api/pedido?ref=' + encodeURIComponent(ref)).then((x) => x.json()).catch(() => ({}));
     if (r.status === 'pago') {
+      window.gtag?.('event', 'purchase', { transaction_id: ref, value: r.total, currency: 'BRL' });
       window.gtag?.('event', 'conversion', { send_to: CONVERSAO, value: r.total, currency: 'BRL', transaction_id: ref });
       try { localStorage.setItem('gge-conv-' + ref, '1'); } catch {}
       return;

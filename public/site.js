@@ -7,6 +7,16 @@
   function aviso(t, html) { document.querySelectorAll('.msg').forEach(function (m) { if (html) m.innerHTML = t; else m.textContent = t; }); }
   var brl = function (v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
   var sku = document.body.dataset.sku;
+  // medição: Analytics + conversões do Google Ads (as mesmas ações que o site antigo usava)
+  var ADS = { carrinho: 'AW-991545029/Nc3LCNfvqaEaEMWN59gD', contato: 'AW-991545029/PJDNCOuwnKEaEMWN59gD' };
+  function medir(ev, d) { if (window.gtag) gtag('event', ev, d || {}); }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var h = a.getAttribute('href'), meio = /wa\.me|whatsapp/.test(h) ? 'whatsapp' : /^tel:/.test(h) ? 'telefone' : /^mailto:/.test(h) ? 'email' : '';
+    if (!meio) return;
+    medir('contato_' + meio, { pagina: location.pathname });
+    if (meio === 'whatsapp') medir('conversion', { send_to: ADS.contato });
+  });
 
   // miniaturas trocam a foto principal
   document.querySelectorAll('.thumbs img').forEach(function (im) {
@@ -40,7 +50,9 @@
       document.querySelectorAll('.quant .btn').forEach(function (b, i) { b.addEventListener('click', function () { cq.value = Math.min(999, Math.max(1, quantos() + (i ? 1 : -1))); mudou(); }); });
       mudou();
     }
-    if (window.gtag) gtag('event', 'view_item', { currency: 'BRL', items: [{ item_id: sku }] });
+    var h1 = document.querySelector('h1'), valor = Number(document.body.dataset.pix) || undefined;
+    var item = function (n) { return { item_id: sku, item_name: h1 ? h1.textContent.trim() : sku, price: valor, quantity: n || 1 }; };
+    medir('view_item', { currency: 'BRL', value: valor, items: [item(1)] });
     document.querySelectorAll('.faixa .comprar:not([data-consent])').forEach(function (b) {
       if (b.tagName !== 'BUTTON') return;
       b.addEventListener('click', function () {
@@ -48,7 +60,8 @@
         var n = quantos();
         if (it) it.qtd = Math.min(999, it.qtd + n); else { it = { sku: sku, qtd: n }; c.push(it); }
         gravar(c);
-        if (window.gtag) gtag('event', 'add_to_cart', { currency: 'BRL', items: [{ item_id: sku, quantity: n }] });
+        medir('add_to_cart', { currency: 'BRL', value: valor ? Math.round(valor * n * 100) / 100 : undefined, items: [item(n)] });
+        medir('conversion', { send_to: ADS.carrinho });
         aviso('Adicionado. No carrinho: ' + nomeQtd(it.qtd) + '. <a href="/carrinho">Ver carrinho e pagar</a>', true);
       });
     });
@@ -91,7 +104,8 @@
       var g = b.dataset.consent === 'sim' ? 'granted' : 'denied';
       try { localStorage.setItem('gge-consent', b.dataset.consent); } catch (e) {}
       if (window.gtag) gtag('consent', 'update', { ad_storage: g, analytics_storage: g, ad_user_data: g, ad_personalization: g });
-      ck.hidden = true;
+      if (ck) ck.hidden = true;
+      var ok = document.getElementById('ckmsg'); if (ok) ok.textContent = b.dataset.consent === 'sim' ? 'Cookies aceitos.' : 'Cookies recusados.';
     });
   });
   conta();

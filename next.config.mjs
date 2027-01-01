@@ -18,7 +18,7 @@ export default {
       ],
     };
   },
-  async redirects() { return [semWww, ...redirecionamentos]; },
+  async redirects() { return [semWww, { source: '/blog--:slug([a-z0-9-]+)', destination: '/blog/:slug', permanent: true }, ...redirecionamentos]; },
   async headers() {
     const h = [{ source: '/p/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=300, s-maxage=3600' }] }];
     // Ambiente de Assistência Técnica (/at): fora do lançamento, sem link no site e fora do Google.
