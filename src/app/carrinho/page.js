@@ -164,7 +164,7 @@ export default function Carrinho() {
         <button className="btn comprar" disabled={ocupado} onClick={() => pagar('pix')}>Pagar com Pix · {brl(sub(true) + fr)}</button>
         <button className="btn" disabled={ocupado} onClick={() => pagar('cartao')}>Cartão em até 12× · {brl(sub(false) + fr)}</button>
       </div>
-      <p style={{ fontSize: 14 }}>O pagamento é feito no ambiente do Mercado Pago. No cartão, o preço vale para 1×; a partir de 2× há juros, e o valor de cada parcela aparece antes de você confirmar. Empresas: boleto em até 4× com o <a href="https://wa.me/5511966103175">vendedor</a>.</p></>}
+      <p style={{ fontSize: 14 }}>O pagamento é feito no ambiente do Mercado Pago. No cartão, o preço vale para 1×, e o valor de cada parcela, com o total, aparece antes de você confirmar. Empresas: boleto em até 4× com o <a href="https://wa.me/5511966103175">vendedor</a>.</p></>}
       <div className="msg" role="alert" style={{ color: "#b91c1c", fontWeight: 600, fontSize: 15 }}>{msg}</div>
     </div>
   );

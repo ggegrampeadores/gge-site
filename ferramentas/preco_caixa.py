@@ -24,7 +24,7 @@ for f in sorted(glob.glob(os.path.join(RAIZ, 'public/p/*.html'))):
         nome = coisa.split()[1]
         novo = (f'<div class="precos"><span class="de">de {brl(p["de"])}</span><span class="normal">por {brl(p["preco"])}</span>'
                 f'<span class="pix">{brl(p["pix"])}<small><span class="etq">no Pix</span></small></span>'
-                f'<span class="cartao">{brl(p["preco"])} no cartão em 1×, ou em até 12× com juros</span>'
+                f'<span class="cartao">{brl(p["preco"])} no cartão em 1×, ou em até 12×</span>'
                 f'<span class="unid">preço da caixa com {qtd}</span></div>'
                 f'<div class="unid milheiro" style="margin:-8px 0 16px">{mil} no Pix o milheiro ({coisa})</div>')
         s = s.replace(b[0], novo)

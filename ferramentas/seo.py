@@ -231,7 +231,7 @@ def faq(d):
             if d['outra']: a += ' A mesma medida também existe em: ' + '; '.join(d['outra']) + '.'
             q.append(("Quantas unidades vêm na caixa?", a))
         if d['pix'] and d['unid']:
-            q.append((f"Qual o preço do {nome}?", f"{d['pix']} no Pix ({d['unid']}). No cartão, em até 12×, com juros a partir de 2×. Para volume e boleto com prazo, fale com o vendedor."))
+            q.append((f"Qual o preço do {nome}?", f"{d['pix']} no Pix ({d['unid']}). No cartão, em até 12×. Para volume e boleto com prazo, fale com o vendedor."))
         if f.get('Origem'):
             q.append(("É nacional ou importado?", f['Origem'] + '.'))
     return q[:6]
