@@ -3,7 +3,7 @@ R='/home/claude/gge-site/public/';H=json.load(open('hot.json'));S=pickle.load(op
 T=A=V=N=0
 for f in sorted(glob.glob(R+'p/oficina--*.html')):
     s=open(f).read();m=re.search(r'(id="ofdados"[^>]*>)(.*?)(</script>)',s,re.S);d=json.loads(m[2])
-    if not d['img']: continue
+    if not d['img'] or '-2f.webp' in d['img']: continue
     pos={l['p'] for l in d['linhas']};old=d.get('hot') or {};n=d['id'];V+=len([p for p in pos if p in old]);N+=1
     if n in H: h=H[n]
     elif n in S:
