@@ -61,7 +61,7 @@ def marca(nome, campo):
     for m in CORES:
         if re.search(r'\b' + m + r'\b', nome): return m
     c = campo or ''
-    for pref, m in [('Airfix', 'Airfix'), ('Desde 1981', 'Airfix'), ('GGE', 'GGE'), ('Bacchi', 'Bacchi'), ('Fabricante nacional desde 1985', 'Pacar'),
+    for pref, m in [('Airfix', 'Airfix'), ('Ultra', 'Ultra'), ('Pacar', 'Pacar'), ('PDR', 'PDR'), ('Bostitch', 'Bostitch'), ('Denzel', 'Denzel'), ('MTX', 'MTX'), ('Desde 1981', 'Airfix'), ('GGE', 'GGE'), ('Bacchi', 'Bacchi'), ('Fabricante nacional desde 1985', 'Pacar'),
                     ('Marca de fixação desde 1896', 'Bostitch'), ('Cerca de 10 anos', 'PDR')]:
         if c.startswith(pref): return m
     return None

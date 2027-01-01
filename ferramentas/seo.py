@@ -31,6 +31,8 @@ def marca_de(nome, campo):
     for m in ['Airfix', 'PDR', 'Pacar', 'Bostitch', 'Denzel', 'MTX', 'GGE', 'Bacchi']:
         if re.search(r'\b' + m + r'\b', nome): return m
     c = campo or ''
+    for m in ['Ultra', 'Pacar', 'PDR', 'Bostitch', 'Denzel', 'MTX']:
+        if c.startswith(m): return m
     if c.startswith('Airfix') or c.startswith('Desde 1981'): return 'Airfix'
     if c.startswith('GGE'): return 'GGE'
     if c.startswith('Bacchi'): return 'Bacchi'
